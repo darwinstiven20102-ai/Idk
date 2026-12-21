@@ -357,6 +357,638 @@
             animation: calcShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
         }
 
+        /* Animación de vibración intensa (5s) antes de la explosión del planeta */
+        @keyframes extremeShake {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            10% { transform: translate3d(-12px, 8px, 0) rotate(-1.5deg); }
+            20% { transform: translate3d(14px, -10px, 0) rotate(1.8deg); }
+            30% { transform: translate3d(-16px, -6px, 0) rotate(-2deg); }
+            40% { transform: translate3d(12px, 12px, 0) rotate(1.6deg); }
+            50% { transform: translate3d(-18px, 6px, 0) rotate(-2.2deg); }
+            60% { transform: translate3d(16px, -12px, 0) rotate(2.1deg); }
+            70% { transform: translate3d(-14px, 10px, 0) rotate(-1.7deg); }
+            80% { transform: translate3d(18px, 6px, 0) rotate(2deg); }
+            90% { transform: translate3d(-12px, -12px, 0) rotate(-1.5deg); }
+        }
+        .launch-shake {
+            animation: extremeShake 0.14s linear infinite;
+        }
+
+        @keyframes planetCharge {
+            0% {
+                transform: scale(1) rotate(0deg);
+                filter: brightness(1.15) contrast(1.08) hue-rotate(0deg);
+                box-shadow: 0 0 65px rgba(239, 68, 68, 0.9), 0 0 140px rgba(249, 115, 22, 0.65), inset 0 0 40px rgba(254, 240, 138, 0.5);
+            }
+            25% {
+                transform: scale(1.12) rotate(6deg);
+                filter: brightness(1.5) contrast(1.18);
+                box-shadow: 0 0 105px rgba(255, 45, 45, 1), 0 0 210px rgba(249, 115, 22, 0.85), inset 0 0 55px rgba(253, 224, 71, 0.75);
+            }
+            50% {
+                transform: scale(1.24) rotate(-8deg);
+                filter: brightness(1.85) contrast(1.28) saturate(1.35);
+                box-shadow: 0 0 135px rgba(255, 0, 51, 1), 0 0 250px rgba(251, 146, 60, 0.95), 0 0 320px rgba(168, 85, 247, 0.75), inset 0 0 70px rgba(254, 249, 195, 0.9);
+            }
+            78% {
+                transform: scale(1.42) rotate(11deg);
+                filter: brightness(2.35) contrast(1.35) saturate(1.6);
+                box-shadow: 0 0 175px rgba(255, 30, 30, 1), 0 0 310px rgba(250, 204, 21, 0.95), 0 0 390px rgba(236, 72, 153, 0.85), inset 0 0 90px rgba(255, 255, 255, 0.95);
+            }
+            94% {
+                transform: scale(1.58) rotate(-14deg);
+                filter: brightness(2.9) saturate(1.8);
+                box-shadow: 0 0 220px rgba(255, 255, 255, 1), 0 0 360px rgba(239, 68, 68, 1), 0 0 440px rgba(249, 115, 22, 1);
+            }
+            100% {
+                transform: scale(3.2);
+                opacity: 0;
+                filter: brightness(4.5) saturate(2);
+            }
+        }
+        .planet-charging {
+            animation: planetCharge 9.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+        }
+        @keyframes fireCoronaSpin {
+            0% { transform: rotate(0deg) scale(1); opacity: 0.78; }
+            50% { transform: rotate(180deg) scale(1.16); opacity: 1; }
+            100% { transform: rotate(360deg) scale(1); opacity: 0.78; }
+        }
+        @keyframes hypnoticHueShift {
+            0% { filter: hue-rotate(0deg) saturate(1.4) brightness(1.1); }
+            50% { filter: hue-rotate(180deg) saturate(2.1) brightness(1.45); }
+            100% { filter: hue-rotate(360deg) saturate(1.4) brightness(1.1); }
+        }
+        .hypnotic-colors {
+            animation: hypnoticHueShift 1.8s linear infinite;
+        }
+        .fire-corona {
+            animation: fireCoronaSpin 2.6s linear infinite, hypnoticHueShift 1.6s linear infinite;
+            filter: blur(8px);
+            mix-blend-mode: screen;
+        }
+        .fire-corona-fast {
+            animation: fireCoronaSpin 1.4s linear infinite reverse, hypnoticHueShift 1.1s linear infinite reverse;
+            filter: blur(4px);
+            mix-blend-mode: screen;
+        }
+        /* Animación de ojo demoniaco abriéndose cada vez más */
+        @keyframes eyeOpenWide {
+            0% {
+                transform: scaleY(0.08) scaleX(0.92);
+                filter: brightness(0.9);
+            }
+            20% {
+                transform: scaleY(0.28) scaleX(0.96);
+                filter: brightness(1.15);
+            }
+            45% {
+                transform: scaleY(0.58) scaleX(1.02);
+                filter: brightness(1.35);
+            }
+            75% {
+                transform: scaleY(0.92) scaleX(1.08);
+                filter: brightness(1.65);
+            }
+            100% {
+                transform: scaleY(1.22) scaleX(1.14);
+                filter: brightness(2.1);
+            }
+        }
+        .demon-eye-opening {
+            transform-origin: center center;
+            animation: eyeOpenWide 9.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+        /* Llamas infernales en la parte inferior de la pantalla */
+        @keyframes hellFireWave {
+            0%, 100% {
+                transform: translateY(8%) scaleY(1) skewX(-2deg);
+                opacity: 0.82;
+            }
+            50% {
+                transform: translateY(-2%) scaleY(1.22) skewX(2deg);
+                opacity: 1;
+            }
+        }
+        .hell-flames-base {
+            background:
+                radial-gradient(ellipse 30% 80% at 15% 100%, rgba(255, 69, 0, 0.95), transparent 70%),
+                radial-gradient(ellipse 35% 95% at 38% 100%, rgba(254, 240, 138, 0.72), rgba(239, 68, 68, 0.88) 45%, transparent 75%),
+                radial-gradient(ellipse 40% 88% at 62% 100%, rgba(249, 115, 22, 0.95), transparent 72%),
+                radial-gradient(ellipse 32% 85% at 85% 100%, rgba(220, 38, 38, 0.95), transparent 70%),
+                linear-gradient(to top, rgba(127, 29, 29, 0.98) 0%, rgba(185, 28, 28, 0.55) 45%, transparent 100%);
+            filter: blur(10px);
+            mix-blend-mode: screen;
+            animation: hellFireWave 1.15s ease-in-out infinite;
+        }
+        @keyframes hellLavaPulse {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 0.9; }
+        }
+        .hell-vignette {
+            background: radial-gradient(circle at 50% 50%, transparent 25%, rgba(127, 29, 29, 0.55) 68%, rgba(0, 0, 0, 0.96) 100%);
+            animation: hellLavaPulse 0.9s ease-in-out infinite;
+        }
+
+        /* Animaciones épicas del dragón de fuego */
+        @keyframes dragonBreatheRoar {
+            0% {
+                transform: scale(0.88) translateY(14px);
+                filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.75)) drop-shadow(0 0 65px rgba(249, 115, 22, 0.5));
+            }
+            28% {
+                transform: scale(1.04) translateY(-6px) rotate(-1.5deg);
+                filter: drop-shadow(0 0 48px rgba(255, 69, 0, 0.95)) drop-shadow(0 0 95px rgba(250, 204, 21, 0.65));
+            }
+            55% {
+                transform: scale(1.12) translateY(4px) rotate(1.5deg);
+                filter: drop-shadow(0 0 64px rgba(220, 38, 38, 1)) drop-shadow(0 0 120px rgba(249, 115, 22, 0.85));
+            }
+            82% {
+                transform: scale(1.24) translateY(-10px) rotate(-2deg);
+                filter: drop-shadow(0 0 85px rgba(254, 240, 138, 0.95)) drop-shadow(0 0 140px rgba(239, 68, 68, 1));
+            }
+            100% {
+                transform: scale(1.65) translateY(-18px);
+                filter: brightness(2.4) drop-shadow(0 0 120px rgba(255, 255, 255, 1));
+            }
+        }
+        .dragon-epic-stage {
+            animation: dragonBreatheRoar 9.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+            transform-origin: center center;
+        }
+        @keyframes dragonJawRoar {
+            0%, 100% { transform: rotate(0deg); }
+            22% { transform: rotate(10deg); }
+            48% { transform: rotate(3deg); }
+            72% { transform: rotate(16deg); }
+            90% { transform: rotate(22deg); }
+        }
+        .dragon-jaw-anim {
+            transform-origin: 150px 168px;
+            animation: dragonJawRoar 1.6s ease-in-out infinite;
+        }
+        @keyframes dragonEyeFlare {
+            0%, 100% { opacity: 0.78; filter: drop-shadow(0 0 8px #fef08a); }
+            50% { opacity: 1; filter: drop-shadow(0 0 22px #fff7ed) drop-shadow(0 0 36px #ef4444); }
+        }
+        .dragon-eye-glow {
+            animation: dragonEyeFlare 0.55s ease-in-out infinite;
+        }
+        @keyframes dragonBreathJet {
+            0%, 100% { transform: scaleY(0.85) scaleX(0.92); opacity: 0.75; }
+            50% { transform: scaleY(1.25) scaleX(1.12); opacity: 1; }
+        }
+        .dragon-breath-jet {
+            transform-origin: center top;
+            animation: dragonBreathJet 0.28s ease-in-out infinite;
+            filter: blur(6px);
+            mix-blend-mode: screen;
+        }
+
+        /* Animaciones del Robot Chibi explorando Neptuno */
+        @keyframes chibiFloat {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        @keyframes chibiJetFlame {
+            0%, 100% { transform: scaleY(0.85); opacity: 0.75; }
+            50% { transform: scaleY(1.25); opacity: 1; }
+        }
+        @keyframes chibiWaveArm {
+            0%, 100% { transform: rotate(-18deg); }
+            50% { transform: rotate(28deg); }
+        }
+        /* Seguimiento de cámara: Neptuno gigante se desplaza mientras perseguimos al robot */
+        @keyframes cameraFollowNeptune {
+            0% {
+                transform: translate3d(-120px, 180px, 0) scale(2.75);
+                opacity: 1;
+            }
+            25% {
+                /* El robot cruza hacia la derecha rodeando el frente */
+                transform: translate3d(-240px, 155px, 0) scale(2.9);
+                opacity: 1;
+            }
+            50% {
+                /* El robot pasa por detrás del planeta */
+                transform: translate3d(0px, 145px, 0) scale(2.85);
+                opacity: 1;
+            }
+            75% {
+                /* El robot vuelve a salir por la izquierda */
+                transform: translate3d(230px, 165px, 0) scale(2.9);
+                opacity: 1;
+            }
+            86% {
+                /* El robot se detiene junto al inmenso borde de Neptuno */
+                transform: translate3d(0px, 210px, 0) scale(2.5);
+                opacity: 1;
+            }
+            100% {
+                /* La cámara se aleja mostrando a Neptuno completo y enorme */
+                transform: translate3d(0px, 24px, 0) scale(1.0);
+                opacity: 1;
+            }
+        }
+        @keyframes chibiRobotFollowed {
+            0% {
+                transform: translate3d(-28px, -10px, 0) scale(1.18) rotate(12deg);
+                z-index: 30;
+                opacity: 1;
+            }
+            25% {
+                transform: translate3d(26px, -14px, 0) scale(1.26) rotate(16deg);
+                z-index: 30;
+                opacity: 1;
+            }
+            50% {
+                /* Pasa por detrás de Neptuno (z-index menor que el planeta: 20) */
+                transform: translate3d(0px, -24px, 0) scale(0.72) rotate(-8deg);
+                z-index: 15;
+                opacity: 0.92;
+            }
+            75% {
+                /* Regresa por delante de Neptuno */
+                transform: translate3d(-26px, -8px, 0) scale(1.24) rotate(-12deg);
+                z-index: 30;
+                opacity: 1;
+            }
+            86% {
+                /* El robot frena y se queda quieto en primer plano */
+                transform: translate3d(0px, 0px, 0) scale(1.26) rotate(0deg);
+                z-index: 35;
+                opacity: 1;
+            }
+            100% {
+                /* Se aleja la cámara junto con el planeta antes de explotar */
+                transform: translate3d(0px, 0px, 0) scale(0.95) rotate(0deg);
+                z-index: 35;
+                opacity: 1;
+            }
+        }
+        /* Estado de sobrecalentamiento: el robot bota fuego intenso antes de explotar */
+        @keyframes chibiOverheatShake {
+            0%, 100% { transform: translate(0, 0) scale(0.98) rotate(-4deg); filter: brightness(1.3) drop-shadow(0 0 28px rgba(249, 115, 22, 0.95)); }
+            25% { transform: translate(-8px, -6px) scale(1.06) rotate(5deg); filter: brightness(1.6) drop-shadow(0 0 42px rgba(239, 68, 68, 1)); }
+            50% { transform: translate(9px, 5px) scale(1.12) rotate(-6deg); filter: brightness(1.9) drop-shadow(0 0 55px rgba(250, 204, 21, 1)); }
+            75% { transform: translate(-6px, 7px) scale(1.18) rotate(4deg); filter: brightness(2.2) drop-shadow(0 0 68px rgba(255, 69, 0, 1)); }
+        }
+        @keyframes chibiFireBurstAnim {
+            0%, 100% { transform: scaleY(1.2) scaleX(1.1); opacity: 0.9; }
+            50% { transform: scaleY(2.4) scaleX(1.55); opacity: 1; }
+        }
+        .chibi-overheat {
+            animation: chibiOverheatShake 0.14s linear infinite !important;
+        }
+        .chibi-fire-burst {
+            animation: chibiFireBurstAnim 0.12s ease-in-out infinite !important;
+            fill: #f97316 !important;
+            filter: drop-shadow(0 0 14px #fef08a) drop-shadow(0 0 26px #ef4444);
+        }
+        /* Onda de choque de la explosión del robot */
+        @keyframes chibiBoomFlash {
+            0% { transform: scale(0.15); opacity: 1; }
+            55% { transform: scale(3.4); opacity: 0.95; }
+            100% { transform: scale(5.2); opacity: 0; }
+        }
+        .chibi-boom-flash {
+            animation: chibiBoomFlash 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Sacudida de cámara cinematográfica cuando explota el robot */
+        @keyframes chibiCameraImpact {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            15% { transform: translate3d(-12px, 8px, 0) scale(1.04); }
+            30% { transform: translate3d(14px, -10px, 0) scale(1.03); }
+            45% { transform: translate3d(-10px, -8px, 0) scale(1.02); }
+            60% { transform: translate3d(10px, 6px, 0) scale(1.01); }
+            80% { transform: translate3d(-4px, 4px, 0) scale(1); }
+        }
+        .chibi-camera-impact {
+            animation: chibiCameraImpact 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+        }
+        /* Onda de choque anular y estela neón alrededor de Neptuno */
+        @keyframes chibiRingWave {
+            0% { transform: scale(0.25); opacity: 1; border-width: 10px; }
+            100% { transform: scale(4.2); opacity: 0; border-width: 1px; }
+        }
+        .chibi-ring-wave {
+            animation: chibiRingWave 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes chibiOrbitTrailSpin {
+            from { transform: rotate(0deg) scaleY(0.32); }
+            to { transform: rotate(360deg) scaleY(0.32); }
+        }
+        .chibi-orbit-trail {
+            position: absolute;
+            width: 290px;
+            height: 290px;
+            border-radius: 9999px;
+            border: 2px solid transparent;
+            border-top-color: rgba(34, 211, 238, 0.85);
+            border-right-color: rgba(56, 189, 248, 0.45);
+            filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.85));
+            pointer-events: none;
+            z-index: 25;
+            animation: chibiOrbitTrailSpin 1.15s linear infinite;
+        }
+        .chibi-orbit-trail.is-fire {
+            border-top-color: rgba(249, 115, 22, 0.95);
+            border-right-color: rgba(250, 204, 21, 0.75);
+            filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.95));
+            animation-duration: 0.45s;
+        }
+        @keyframes chibiNeptuneEnter {
+            0% { transform: scale(0.35); opacity: 0; }
+            25% { transform: scale(1); opacity: 1; }
+            85% { transform: scale(1.04); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes chibiTitleReveal {
+            0% { transform: scale(0.3) translateY(20px); opacity: 0; filter: blur(8px); }
+            60% { transform: scale(1.08) translateY(0); opacity: 1; filter: blur(0px); }
+            100% { transform: scale(1) translateY(0); opacity: 1; filter: blur(0px); }
+        }
+        @keyframes chibiSceneZoomOut {
+            0% { transform: scale(1); opacity: 1; filter: blur(0px); }
+            100% { transform: scale(0.28); opacity: 0; filter: blur(6px); }
+        }
+        .chibi-neptune-enter {
+            animation: cameraFollowNeptune 3.9s cubic-bezier(0.32, 0.08, 0.25, 1) forwards;
+            will-change: transform;
+        }
+        .chibi-robot-orbit {
+            animation: chibiRobotFollowed 3.9s cubic-bezier(0.32, 0.08, 0.25, 1) forwards;
+            will-change: transform;
+        }
+        .chibi-robot-inner {
+            animation: chibiFloat 1.8s ease-in-out infinite;
+        }
+        @keyframes cameraFollowNeptune {
+            0% {
+                transform: translate3d(-150px, 195px, 0) scale(2.85);
+                opacity: 1;
+            }
+            20% {
+                transform: translate3d(-250px, 145px, 0) scale(3.05);
+                opacity: 1;
+            }
+            45% {
+                transform: translate3d(0px, 75px, 0) scale(2.72);
+                opacity: 1;
+            }
+            70% {
+                transform: translate3d(245px, 155px, 0) scale(3.0);
+                opacity: 1;
+            }
+            86% {
+                transform: translate3d(0px, 210px, 0) scale(2.45);
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(0px, 24px, 0) scale(1.0);
+                opacity: 1;
+            }
+        }
+        @keyframes chibiRobotFollowed {
+            0% {
+                transform: translate3d(-55px, 25px, 0) scale(1.28) rotate(18deg);
+                z-index: 35;
+                opacity: 1;
+            }
+            20% {
+                transform: translate3d(68px, -18px, 0) scale(1.36) rotate(58deg);
+                z-index: 35;
+                opacity: 1;
+            }
+            45% {
+                transform: translate3d(0px, -96px, 0) scale(0.62) rotate(180deg);
+                z-index: 12;
+                opacity: 0.78;
+            }
+            70% {
+                transform: translate3d(-68px, -12px, 0) scale(1.34) rotate(295deg);
+                z-index: 35;
+                opacity: 1;
+            }
+            86% {
+                transform: translate3d(0px, 0px, 0) scale(1.24) rotate(360deg);
+                z-index: 35;
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(0px, 0px, 0) scale(0.95) rotate(360deg);
+                z-index: 35;
+                opacity: 1;
+            }
+        }
+        .chibi-jet-flame {
+            transform-origin: center top;
+            animation: chibiJetFlame 0.28s ease-in-out infinite;
+        }
+        .chibi-arm-wave {
+            transform-origin: 76px 56px;
+            animation: chibiWaveArm 0.38s ease-in-out infinite;
+        }
+        .chibi-title-reveal {
+            animation: chibiTitleReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .chibi-zoom-out {
+            animation: chibiSceneZoomOut 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .chibi-stars-bg {
+            background-image:
+                radial-gradient(ellipse 65% 45% at 22% 28%, rgba(56, 189, 248, 0.22), transparent 70%),
+                radial-gradient(ellipse 55% 40% at 78% 72%, rgba(99, 102, 241, 0.24), transparent 70%),
+                radial-gradient(2px 2px at 14% 22%, rgba(255,255,255,0.9), transparent 60%),
+                radial-gradient(1.5px 1.5px at 78% 18%, rgba(165,243,252,0.95), transparent 60%),
+                radial-gradient(2px 2px at 32% 76%, rgba(255,255,255,0.8), transparent 60%),
+                radial-gradient(1.5px 1.5px at 86% 68%, rgba(125,211,252,0.9), transparent 60%),
+                radial-gradient(2px 2px at 56% 12%, rgba(255,255,255,0.85), transparent 60%),
+                radial-gradient(1.5px 1.5px at 22% 52%, rgba(191,219,254,0.85), transparent 60%),
+                radial-gradient(1.5px 1.5px at 66% 84%, rgba(255,255,255,0.75), transparent 60%),
+                radial-gradient(1px 1px at 44% 38%, rgba(103,232,249,0.9), transparent 60%);
+        }
+        /* Planetas lejanos de fondo para sensación de viaje galáctico */
+        @keyframes galaxyDrift {
+            0% { transform: translateX(18px) scale(0.95); opacity: 0.45; }
+            50% { transform: translateX(-12px) scale(1.04); opacity: 0.85; }
+            100% { transform: translateX(-34px) scale(0.98); opacity: 0.35; }
+        }
+        .galaxy-distant-planet {
+            animation: galaxyDrift 6.5s ease-in-out forwards;
+        }
+        @keyframes chibiEyePop {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.22); }
+        }
+        .chibi-eye-surprise {
+            transform-origin: center;
+            animation: chibiEyePop 0.35s ease-in-out 2;
+        }
+
+        /* Escenas cinematográficas: Esquivar planetas, Vía Láctea y Sistema Solar */
+        @keyframes cineFadeInOut {
+            0% { opacity: 0; transform: scale(0.92); }
+            15% { opacity: 1; transform: scale(1); }
+            85% { opacity: 1; transform: scale(1.04); }
+            100% { opacity: 0; transform: scale(1.12); }
+        }
+        .cine-scene-active {
+            animation: cineFadeInOut 2.2s ease-in-out forwards;
+        }
+        @keyframes dodgeFlyLeft {
+            0% { transform: translateX(190px) translateY(-25px) scale(0.5); opacity: 0; }
+            25% { opacity: 1; }
+            100% { transform: translateX(-240px) translateY(35px) scale(1.35); opacity: 0; }
+        }
+        @keyframes dodgeFlyRight {
+            0% { transform: translateX(-180px) translateY(20px) scale(0.55); opacity: 0; }
+            25% { opacity: 1; }
+            100% { transform: translateX(240px) translateY(-30px) scale(1.28); opacity: 0; }
+        }
+        @keyframes robotDodgeWeave {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-28px, -18px) rotate(-14deg); }
+            55% { transform: translate(32px, 14px) rotate(16deg); }
+            80% { transform: translate(-18px, 10px) rotate(-10deg); }
+        }
+        .cine-dodge-obj-1 { animation: dodgeFlyLeft 1.3s linear infinite; }
+        .cine-dodge-obj-2 { animation: dodgeFlyRight 1.5s linear infinite 0.45s; }
+        .cine-robot-dodge { animation: robotDodgeWeave 1.6s ease-in-out infinite; }
+        @keyframes milkyWayZoom {
+            0% { transform: scale(0.28) rotate(-22deg); opacity: 0.25; }
+            55% { transform: scale(1.15) rotate(8deg); opacity: 1; }
+            100% { transform: scale(3.4) rotate(32deg); opacity: 0; }
+        }
+        .cine-milky-way {
+            background:
+                radial-gradient(ellipse 68% 26% at 50% 50%, rgba(255,255,255,0.92), rgba(125,211,252,0.72) 22%, rgba(168,85,247,0.58) 46%, rgba(30,58,138,0.28) 70%, transparent 88%),
+                conic-gradient(from 0deg, transparent 0deg, rgba(192,132,252,0.35) 60deg, transparent 120deg, rgba(56,189,248,0.35) 180deg, transparent 240deg, rgba(244,114,182,0.28) 300deg, transparent 360deg);
+            filter: blur(4px);
+            animation: milkyWayZoom 2.4s cubic-bezier(0.32, 0.02, 0.25, 1) forwards;
+        }
+        @keyframes solarScrollLeft {
+            0% { transform: translateX(48%); opacity: 0.15; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateX(-52%); opacity: 0.2; }
+        }
+        .cine-solar-strip {
+            animation: solarScrollLeft 2.8s linear forwards;
+        }
+        /* Efecto de película: warp, barras letterbox y HUD cinematográfico */
+        @keyframes warpStreakMove {
+            0% { transform: translateY(-20vh) scaleY(0.35); opacity: 0; }
+            25% { opacity: 0.9; }
+            100% { transform: translateY(115vh) scaleY(1.8); opacity: 0; }
+        }
+        .cine-warp-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .cine-warp-streak {
+            position: absolute;
+            top: 0;
+            width: 2px;
+            height: 76px;
+            border-radius: 9999px;
+            background: linear-gradient(to bottom, transparent, rgba(165, 243, 252, 0.95), rgba(56, 189, 248, 0.25));
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+            animation: warpStreakMove 0.75s linear infinite;
+        }
+        .cine-letterbox {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 9vh;
+            max-height: 68px;
+            background: linear-gradient(to bottom, rgba(2, 6, 23, 0.98), rgba(2, 6, 23, 0.88));
+            z-index: 40;
+            pointer-events: none;
+        }
+        .cine-letterbox-bottom {
+            bottom: 0;
+            background: linear-gradient(to top, rgba(2, 6, 23, 0.98), rgba(2, 6, 23, 0.88));
+        }
+        /* Acomodo escalonado de paquetes y secciones al cerrar la cinemática */
+        @keyframes catalogSettleItem {
+            0% {
+                opacity: 0;
+                transform: translate3d(
+                    var(--scramble-x, 0px),
+                    var(--scramble-y, 34px),
+                    0
+                ) rotate(var(--scramble-rot, 0deg)) scale(0.86);
+            }
+            65% {
+                opacity: 1;
+                transform: translate3d(0px, -3px, 0) rotate(0deg) scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
+            }
+        }
+        .catalog-settle-anim {
+            animation: catalogSettleItem 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
+        }
+        /* Paquetes revueltos alineándose dentro de la cinemática */
+        @keyframes cinePackSnap {
+            0% {
+                opacity: 0;
+                transform: translate3d(var(--cine-x, 0px), var(--cine-y, 40px), 0) rotate(var(--cine-rot, 0deg)) scale(0.72);
+            }
+            22% {
+                opacity: 1;
+                transform: translate3d(var(--cine-x, 0px), var(--cine-y, 40px), 0) rotate(var(--cine-rot, 0deg)) scale(0.95);
+            }
+            78% {
+                opacity: 1;
+                transform: translate3d(0px, -3px, 0) rotate(0deg) scale(1.04);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
+            }
+        }
+        .cine-pack-tile {
+            animation: cinePackSnap 1.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: transform, opacity;
+        }
+        @keyframes neptuneAtmosphereSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .neptune-ring-halo {
+            position: absolute;
+            inset: -14px -32px;
+            border-radius: 9999px;
+            border: 3px solid rgba(165, 243, 252, 0.45);
+            box-shadow: 0 0 24px rgba(34, 211, 238, 0.4), inset 0 0 16px rgba(56, 189, 248, 0.35);
+            transform: rotate(-16deg) scaleY(0.32);
+            pointer-events: none;
+        }
+
+        @keyframes shockwaveRing {
+            0% {
+                transform: scale(0.2);
+                opacity: 1;
+                border-width: 18px;
+            }
+            100% {
+                transform: scale(4.2);
+                opacity: 0;
+                border-width: 1px;
+            }
+        }
+        .explosion-ring {
+            animation: shockwaveRing 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
         /* Ocultar scrollbar en pestañas de filtros */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -380,6 +1012,142 @@
         main {
             position: relative;
             z-index: 10;
+            transition: max-width 0.25s ease, padding 0.25s ease;
+        }
+
+        /* Adaptación automática exclusiva para Móvil vs PC */
+        body[data-device="mobile"] main {
+            max-width: 32rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        body[data-device="desktop"] main {
+            max-width: 68rem;
+            padding-left: 2rem;
+            padding-right: 2rem;
+            padding-top: 1.5rem;
+        }
+        body[data-device="desktop"] #offers-grid {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        body[data-device="desktop"] #benefits-box,
+        body[data-device="desktop"] #buy-now-btn {
+            max-width: 42rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        body[data-device="desktop"] #how-it-works-steps {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.875rem;
+        }
+        body[data-device="desktop"] #credit-rotator-card {
+            max-width: 42rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        /* Barra de herramientas avanzada exclusiva para PC o Tablet */
+        #desktop-toolbar {
+            display: none;
+        }
+        body[data-device="desktop"] #desktop-toolbar {
+            display: flex;
+        }
+        body[data-device="desktop"] .offer-card {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.15rem 0.9rem;
+            gap: 0.65rem;
+        }
+        body[data-device="desktop"] .offer-card:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+        /* En PC/Tablet ocultar el botón inferior y mostrar Comprar dentro del paquete al pasar o seleccionar */
+        body[data-device="desktop"] #buy-now-btn {
+            display: none !important;
+        }
+        .card-buy-btn {
+            display: none;
+        }
+        body[data-device="desktop"] .offer-card .card-buy-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.45rem 0.65rem;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.025em;
+            color: #ffffff;
+            background: linear-gradient(90deg, var(--theme-accent, #38bdf8), #2563eb);
+            box-shadow: 0 6px 16px -4px var(--theme-glow-soft, rgba(56, 189, 248, 0.45));
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            opacity: 0;
+            transform: translateY(6px);
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            margin-top: 0;
+            overflow: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, max-height 0.22s ease, padding 0.2s ease, margin 0.2s ease;
+        }
+        body[data-device="desktop"] .offer-card:hover .card-buy-btn,
+        body[data-device="desktop"] .offer-card.selected .card-buy-btn,
+        body[data-device="desktop"] .offer-card:focus-within .card-buy-btn {
+            opacity: 1;
+            transform: translateY(0);
+            max-height: 2.75rem;
+            padding-top: 0.45rem;
+            padding-bottom: 0.45rem;
+            margin-top: 0.5rem;
+            pointer-events: auto;
+        }
+        /* Barra de iluminación hacia los paquetes (solo PC/Tablet) */
+        .desktop-light-bar {
+            position: relative;
+            overflow: hidden;
+            height: 8px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--theme-ring, rgba(56, 189, 248, 0.45));
+            box-shadow: 0 0 18px var(--theme-glow-soft, rgba(56, 189, 248, 0.38));
+        }
+        .desktop-light-bar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 38%;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, transparent, var(--theme-accent, #38bdf8), #ffffff, var(--theme-accent, #38bdf8), transparent);
+            box-shadow: 0 0 16px var(--theme-glow, rgba(56, 189, 248, 0.85));
+            animation: lightBarSweep 2.8s ease-in-out infinite;
+        }
+        .desktop-light-beam {
+            display: none;
+        }
+        body[data-device="desktop"] .desktop-light-beam {
+            display: block;
+            height: 36px;
+            margin-top: -12px;
+            margin-bottom: -14px;
+            pointer-events: none;
+            background: radial-gradient(ellipse 68% 100% at 50% 0%, var(--theme-glow-soft, rgba(56, 189, 248, 0.32)) 0%, transparent 78%);
+            filter: blur(6px);
+            animation: lightBeamPulse 2.8s ease-in-out infinite;
+        }
+        @keyframes lightBarSweep {
+            0% { transform: translateX(-110%); }
+            50% { transform: translateX(220%); }
+            100% { transform: translateX(-110%); }
+        }
+        @keyframes lightBeamPulse {
+            0%, 100% { opacity: 0.55; transform: scaleX(0.94); }
+            50% { opacity: 1; transform: scaleX(1.04); }
         }
     </style>
 </head>
@@ -387,6 +1155,132 @@
 
     <!-- Canvas de Partículas Lunares -->
     <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Pantalla de Bienvenida y Selector de Dispositivo -->
+    <div id="welcome-overlay" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md transition-opacity duration-300 opacity-100">
+        <div id="welcome-card" class="w-full max-w-md bg-gradient-to-b from-slate-900/95 via-blue-950/85 to-slate-950/95 border border-sky-400/50 rounded-3xl p-6 sm:p-7 text-center shadow-[0_0_50px_rgba(56,189,248,0.28)]">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-cyan-300 via-sky-500 to-blue-700 text-slate-950 flex items-center justify-center shadow-[0_0_28px_rgba(56,189,248,0.65)] ring-2 ring-white/30">
+                <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M12 2.2L20.5 7.1v9.8L12 21.8 3.5 16.9V7.1L12 2.2z" stroke-width="2.2" stroke-linejoin="round"/>
+                    <rect x="9.3" y="9.3" width="5.4" height="5.4" rx="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-[10px] font-extrabold uppercase tracking-widest text-cyan-200 mb-2">
+                Bienvenido a Neptuno Shop
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                ¡Hola! 👋
+            </h2>
+            <p class="text-sm text-slate-300 mt-1.5 leading-relaxed">
+                Antes de ver los paquetes de Robux, cuéntanos en qué dispositivo estás:
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+                <button type="button" onclick="chooseDeviceMode('desktop')"
+                    class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black text-sm tracking-wide shadow-lg shadow-blue-600/35 border border-white/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    PC o Tablet
+                </button>
+                <button type="button" onclick="chooseDeviceMode('mobile')"
+                    class="py-3.5 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700/90 text-white font-black text-sm tracking-wide border border-cyan-400/45 shadow-lg shadow-slate-950/50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    Móvil
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secuencia Cinematográfica: Planeta cargando, vibración y explosión (5 segundos) -->
+    <div id="explosion-overlay" class="fixed inset-0 z-[70] hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-t from-slate-950 via-[#04091c] to-black backdrop-blur-lg">
+        <div class="cine-letterbox top-0 border-b border-cyan-400/20"></div>
+        <div class="cine-letterbox cine-letterbox-bottom border-t border-cyan-400/20"></div>
+        <div class="chibi-stars-bg pointer-events-none absolute inset-0 opacity-95"></div>
+        <!-- Estrellas en velocidad hiperespacio (warp) -->
+        <div class="cine-warp-layer" aria-hidden="true">
+            <span class="cine-warp-streak" style="left:12%; animation-delay:0s;"></span>
+            <span class="cine-warp-streak" style="left:28%; animation-delay:0.22s; height:96px;"></span>
+            <span class="cine-warp-streak" style="left:46%; animation-delay:0.4s;"></span>
+            <span class="cine-warp-streak" style="left:64%; animation-delay:0.14s; height:88px;"></span>
+            <span class="cine-warp-streak" style="left:82%; animation-delay:0.35s;"></span>
+            <span class="cine-warp-streak" style="left:91%; animation-delay:0.55s; height:64px;"></span>
+        </div>
+        <!-- Viñeta cinematográfica -->
+        <div class="pointer-events-none absolute inset-0" style="background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(2, 6, 23, 0.82) 100%);"></div>
+        <!-- Planetas lejanos de la galaxia que va dejando atrás -->
+        <div class="galaxy-distant-planet pointer-events-none absolute top-20 left-10 w-10 h-10 rounded-full opacity-70"
+            style="background: radial-gradient(circle at 35% 30%, #fde68a, #d97706 60%, #451a03 100%); box-shadow: 0 0 24px rgba(251, 191, 36, 0.35);"></div>
+        <div class="galaxy-distant-planet pointer-events-none absolute bottom-24 right-10 w-12 h-12 rounded-full opacity-65"
+            style="background: radial-gradient(circle at 35% 30%, #fda4af, #e11d48 58%, #4c0519 100%); box-shadow: 0 0 26px rgba(244, 63, 94, 0.35); animation-delay: 0.4s;"></div>
+        <div id="chibi-scene-wrap" class="relative z-10 flex flex-col items-center justify-center w-full max-w-md h-80 sm:h-96">
+            <!-- Capa Escena 1: Planetas/asteroides que el robot esquiva -->
+            <div id="cine-dodge-layer" class="hidden absolute inset-0 items-center justify-center pointer-events-none overflow-hidden">
+                <div class="cine-dodge-obj-1 absolute w-11 h-11 rounded-full"
+                    style="background: radial-gradient(circle at 30% 30%, #fca5a5, #b91c1c 60%, #450a0a 100%); box-shadow: 0 0 20px rgba(239,68,68,0.5);"></div>
+                <div class="cine-dodge-obj-2 absolute w-9 h-9 rounded-full"
+                    style="background: radial-gradient(circle at 30% 30%, #fde047, #ca8a04 60%, #422006 100%); box-shadow: 0 0 18px rgba(250,204,21,0.45);"></div>
+            </div>
+
+            <!-- Capa Escena 2: Vía Láctea a lo lejos sumergiéndose -->
+            <div id="cine-milkyway-layer" class="hidden absolute inset-0 items-center justify-center pointer-events-none">
+                <div class="cine-milky-way w-80 h-44 rounded-full"></div>
+            </div>
+
+            <!-- Capa Escena 3: Sistema Solar pasando por cada planeta -->
+            <div id="cine-solar-layer" class="hidden absolute inset-0 items-center justify-center pointer-events-none overflow-hidden">
+                <div class="cine-solar-strip flex items-center gap-7 whitespace-nowrap px-4">
+                    <span class="w-16 h-16 shrink-0 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-orange-600 shadow-[0_0_38px_rgba(251,191,36,0.9)]" title="Sol"></span>
+                    <span class="w-5 h-5 shrink-0 rounded-full bg-stone-400" title="Mercurio"></span>
+                    <span class="w-7 h-7 shrink-0 rounded-full bg-amber-200" title="Venus"></span>
+                    <span class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-sky-400 via-emerald-400 to-blue-700" title="Tierra"></span>
+                    <span class="w-6 h-6 shrink-0 rounded-full bg-red-500" title="Marte"></span>
+                    <span class="w-14 h-14 shrink-0 rounded-full bg-gradient-to-b from-amber-200 via-orange-400 to-amber-800" title="Júpiter"></span>
+                    <span class="relative w-12 h-12 shrink-0 rounded-full bg-gradient-to-b from-yellow-200 via-amber-400 to-yellow-700" title="Saturno">
+                        <span class="absolute -inset-x-3 top-1/2 -translate-y-1/2 h-2 rounded-full border-2 border-yellow-200/80 -rotate-12"></span>
+                    </span>
+                    <span class="w-9 h-9 shrink-0 rounded-full bg-cyan-200 shadow-[0_0_16px_rgba(165,243,252,0.7)]" title="Urano"></span>
+                </div>
+            </div>
+
+            <!-- Planeta Neptuno -->
+            <div id="chibi-neptune" class="hidden relative z-20 w-40 h-40 sm:w-48 sm:h-48 rounded-full border border-cyan-200/60 shadow-[0_0_65px_rgba(34,211,238,0.65),0_0_140px_rgba(37,99,235,0.48)]"
+                style="background: radial-gradient(circle at 30% 26%, #e0f2fe 0%, #38bdf8 22%, #0284c7 52%, #1e3a8a 76%, #020617 100%);">
+                <div class="absolute inset-0 rounded-full opacity-40" style="background: repeating-linear-gradient(174deg, rgba(186,230,253,0.45) 0px, rgba(186,230,253,0.45) 6px, transparent 6px, transparent 16px);"></div>
+                <div id="neptune-daynight-terminator" class="absolute inset-0 rounded-full pointer-events-none" style="background: linear-gradient(90deg, rgba(255,255,255,0.16) 0%, rgba(2,6,23,0.12) 45%, rgba(2,6,23,0.88) 78%, rgba(1,4,15,0.96) 100%); mix-blend-mode: multiply;"></div>
+                <div class="neptune-ring-halo"></div>
+            </div>
+            <!-- Estela orbital neón -->
+            <div id="chibi-orbit-trail" class="chibi-orbit-trail hidden" aria-hidden="true"></div>
+
+            <!-- Título ROBUX que aparece al final -->
+            <div id="chibi-title-reveal" class="hidden absolute z-30 flex items-center justify-center gap-3 px-4 py-2">
+                <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-white via-sky-200 to-blue-500 text-slate-950 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.85)] -rotate-12 border border-white/80">
+                    <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2.2L20.5 7.1v9.8L12 21.8 3.5 16.9V7.1L12 2.2z" stroke-width="2.2" stroke-linejoin="round"/>
+                        <rect x="9.3" y="9.3" width="5.4" height="5.4" rx="0.8" fill="currentColor" stroke="none"/>
+                    </svg>
+                </span>
+                <span class="robux-hero-title text-5xl sm:text-6xl font-black italic tracking-wider text-white">ROBUX</span>
+            </div>
+
+            <!-- Paquetes revueltos que se van organizando en cuadrícula dentro de la cinemática -->
+            <div id="cine-packs-stage" class="hidden relative z-30 w-full max-w-lg px-4">
+                <div id="cine-packs-grid" class="grid grid-cols-2 gap-3 sm:gap-3.5"></div>
+            </div>
+
+            <!-- Destello / Onda de choque cuando explota el robot -->
+            <div id="chibi-explosion-flash" class="hidden pointer-events-none absolute z-40 w-28 h-28 rounded-full"
+                style="background: radial-gradient(circle, #ffffff 0%, #fef08a 30%, #f97316 58%, #ef4444 78%, transparent 100%); box-shadow: 0 0 70px rgba(249,115,22,1), 0 0 120px rgba(239,68,68,0.9);"></div>
+            <div id="chibi-explosion-ring" class="hidden pointer-events-none absolute z-40 w-36 h-36 rounded-full border-cyan-200/90 shadow-[0_0_32px_rgba(250,204,21,0.85)]"></div>
+        </div>
+        <div class="relative z-20 mt-2 flex flex-col items-center gap-2 w-72 sm:w-80">
+            <p id="explosion-status-text" class="px-4 py-1.5 rounded-full bg-slate-950/90 border border-cyan-400/70 text-[11px] sm:text-xs font-black uppercase tracking-widest text-cyan-200 shadow-[0_0_26px_rgba(34,211,238,0.45)] text-center">
+                Explorando el espacio...
+            </p>
+        </div>
+    </div>
 
     <!-- Animación de fondo: Sistema Solar con Neptuno en su línea orbital -->
     <div id="bg-solar-system" class="bg-solar-system" aria-hidden="true">
@@ -439,14 +1333,14 @@
             <div class="relative text-center pt-1 pb-0.5 select-none">
                 <div id="hero-moon-anchor" class="w-44 h-44 sm:w-52 sm:h-52 mx-auto -mb-24" aria-hidden="true"></div>
                 <div id="hero-moon" data-theme="neptune" class="hero-moon w-44 h-44 sm:w-52 sm:h-52 rounded-full opacity-80 blur-[0.2px]" aria-hidden="true"></div>
-                <div class="relative z-20 inline-flex items-center justify-center gap-2.5 px-4 py-1.5">
-                    <span id="hero-robux-badge" class="w-11 h-11 rounded-xl bg-gradient-to-br from-white via-sky-200 to-blue-500 text-slate-950 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.85)] -rotate-12 border border-white/80 transition-all">
-                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <div class="relative z-20 inline-flex items-center justify-center gap-3.5 px-4 py-1.5">
+                    <span id="hero-robux-badge" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-white via-sky-200 to-blue-500 text-slate-950 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.85)] -rotate-12 border border-white/80 transition-all">
+                        <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                             <path d="M12 2.2L20.5 7.1v9.8L12 21.8 3.5 16.9V7.1L12 2.2z" stroke-width="2.2" stroke-linejoin="round"/>
                             <rect x="9.3" y="9.3" width="5.4" height="5.4" rx="0.8" fill="currentColor" stroke="none"/>
                         </svg>
                     </span>
-                    <h1 class="robux-hero-title text-4xl sm:text-5xl font-black italic tracking-wider text-white">
+                    <h1 class="robux-hero-title text-5xl sm:text-6xl font-black italic tracking-wider text-white">
                         ROBUX
                     </h1>
                 </div>
@@ -458,6 +1352,14 @@
                     </span>
                 </div>
             </div>
+
+            <!-- Barra de herramientas avanzada exclusiva para PC o Tablet -->
+            <div id="desktop-toolbar" class="relative z-20 w-full py-2">
+                <!-- Barra de iluminación hacia los paquetes -->
+                <div class="desktop-light-bar w-full" aria-hidden="true"></div>
+            </div>
+            <!-- Haz de luz proyectado hacia los paquetes -->
+            <div class="desktop-light-beam relative z-10" aria-hidden="true"></div>
 
             <!-- Cuadrícula de Ofertas (2 columnas tal cual como en la imagen) -->
             <section id="offers-grid" class="relative z-20 grid grid-cols-2 gap-3 sm:gap-3.5 pt-1">
@@ -514,7 +1416,7 @@
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-1 gap-2.5 text-left">
+                    <div id="how-it-works-steps" class="grid grid-cols-1 gap-2.5 text-left">
                         <div class="flex items-start gap-3 p-3 rounded-xl bg-lunar-input/90 border border-lunar-border">
                             <span class="w-7 h-7 shrink-0 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-black text-xs flex items-center justify-center">1</span>
                             <div>
@@ -569,7 +1471,6 @@
             </section>
         </div>
     </main>
-</main>
 
 <!-- Modal Flotante: Selector de Temática Celestial -->
     <div id="theme-picker-panel" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
@@ -779,6 +1680,7 @@
         ];
 
         let selectedRobux = 11000;
+        let desktopFilter = 'all';
         let buyPromptTimer = null;
         let soundEnabled = true;
         let audioCtx = null;
@@ -1112,7 +2014,17 @@
         function renderOffers() {
             if (!offersGrid) return;
             const theme = CELESTIAL_THEMES[currentTheme] || CELESTIAL_THEMES.neptune;
-            offersGrid.innerHTML = OFFERS.map((offer) => {
+            const isDesktop = document.body.getAttribute('data-device') === 'desktop';
+            const filteredOffers = isDesktop
+                ? OFFERS.filter((o) => {
+                    if (desktopFilter === 'popular') return !!o.popular;
+                    if (desktopFilter === 'low') return o.robux <= 1000;
+                    if (desktopFilter === 'vip') return o.robux >= 2500;
+                    return true;
+                })
+                : OFFERS;
+
+            offersGrid.innerHTML = filteredOffers.map((offer) => {
                 const isSelected = selectedRobux === offer.robux;
                 const priceCop = formatNumber(offer.robux * COP_PER_ROBUX);
                 const popularBadge = offer.popular
@@ -1138,10 +2050,35 @@
                             <div class="mt-1.5 inline-block px-2.5 py-0.5 rounded-full bg-gradient-to-r ${theme.pillGrad} text-slate-950 text-[11px] font-black shadow-[0_0_10px_var(--theme-glow-soft)]">
                                 $${priceCop}
                             </div>
+                            <span class="card-buy-btn" onclick="event.stopPropagation(); selectedRobux=${offer.robux}; showBuyPrompt(${offer.robux});">
+                                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                                Comprar
+                            </span>
                         </div>
                     </button>
                 `;
             }).join('');
+            updateDesktopLiveSummary();
+        }
+
+        function setDesktopFilter(filter) {
+            desktopFilter = filter;
+            document.querySelectorAll('.desktop-filter-btn').forEach((btn) => {
+                btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+            });
+            SFX.select();
+            renderOffers();
+        }
+
+        function updateDesktopLiveSummary() {
+            const gpEl = document.getElementById('desktop-live-gp');
+            const copEl = document.getElementById('desktop-live-cop');
+            if (!gpEl || !copEl) return;
+            const amount = Math.max(1, selectedRobux || 11000);
+            gpEl.textContent = `${formatNumber(calcGamepassPrice(amount))} R$`;
+            copEl.textContent = `$${formatNumber(amount * COP_PER_ROBUX)}`;
         }
 
         if (offersGrid) {
@@ -1395,6 +2332,19 @@
                 hideBuyPrompt();
                 toggleCustomCalc(false);
                 toggleThemePicker(false);
+                return;
+            }
+            // Atajos de teclado exclusivos de PC/Tablet (sin interferir con inputs)
+            if (document.body.getAttribute('data-device') !== 'desktop') return;
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea') return;
+            const k = e.key.toLowerCase();
+            if (k === 'c') {
+                toggleCustomCalc();
+            } else if (k === 't') {
+                toggleThemePicker();
+            } else if (k === 'm') {
+                toggleSpaceAmbience();
             }
         });
 
@@ -1825,7 +2775,7 @@
 
             const heroBadge = document.getElementById('hero-robux-badge');
             if (heroBadge) {
-                heroBadge.className = `w-11 h-11 rounded-xl bg-gradient-to-br ${cfg.swatch} ${cfg.iconColor} flex items-center justify-center -rotate-12 border border-white/80 transition-all`;
+                heroBadge.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${cfg.swatch} ${cfg.iconColor} flex items-center justify-center -rotate-12 border border-white/80 transition-all`;
                 heroBadge.style.boxShadow = `0 0 24px ${cfg.glowSoft}`;
             }
 
@@ -2227,11 +3177,311 @@
 
         window.addEventListener('scroll', scheduleMoonFollow, { passive: true });
         window.addEventListener('resize', () => {
+            applyDeviceLayout();
             resizeCanvas();
             initAmbientParticles();
             scheduleMoonFollow();
         });
 
+        function applyDeviceLayout() {
+            if (window.manualDeviceMode === 'mobile' || window.manualDeviceMode === 'desktop') {
+                document.body.setAttribute('data-device', window.manualDeviceMode);
+                return;
+            }
+            const isMobileWidth = window.innerWidth < 768;
+            const isTouchMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) && window.innerWidth < 1024;
+            const device = (isMobileWidth || isTouchMobile) ? 'mobile' : 'desktop';
+            document.body.setAttribute('data-device', device);
+        }
+
+        function animateCatalogArrangement() {
+            // Animación de paquetes en el catálogo desactivada a petición del usuario
+        }
+
+        function chooseDeviceMode(mode) {
+            if (window.isLaunchingDevice) return;
+            window.isLaunchingDevice = true;
+
+            const targetMode = mode === 'desktop' ? 'desktop' : 'mobile';
+            window.manualDeviceMode = targetMode;
+
+            const welcomeOverlay = document.getElementById('welcome-overlay');
+            const expOverlay = document.getElementById('explosion-overlay');
+            const sceneWrap = document.getElementById('chibi-scene-wrap');
+            const dodgeLayer = document.getElementById('cine-dodge-layer');
+            const milkyWayLayer = document.getElementById('cine-milkyway-layer');
+            const solarLayer = document.getElementById('cine-solar-layer');
+            const neptuneEl = document.getElementById('chibi-neptune');
+            const orbitTrail = document.getElementById('chibi-orbit-trail');
+            const terminatorEl = document.getElementById('neptune-daynight-terminator');
+            const explosionFlash = document.getElementById('chibi-explosion-flash');
+            const explosionRing = document.getElementById('chibi-explosion-ring');
+            const titleEl = document.getElementById('chibi-title-reveal');
+            const cinePacksStage = document.getElementById('cine-packs-stage');
+            const cinePacksGrid = document.getElementById('cine-packs-grid');
+            const expStatus = document.getElementById('explosion-status-text');
+
+            // Ocultar la bienvenida y mostrar la escena cinematográfica de 5s
+            if (welcomeOverlay) {
+                welcomeOverlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => welcomeOverlay.classList.add('hidden'), 300);
+            }
+            if (expOverlay) {
+                expOverlay.classList.remove('hidden', 'opacity-0', 'transition-opacity', 'duration-700');
+                expOverlay.classList.add('flex');
+            }
+
+            if (sceneWrap) sceneWrap.classList.remove('chibi-zoom-out', 'chibi-camera-impact');
+            if (dodgeLayer) dodgeLayer.classList.add('hidden');
+            if (milkyWayLayer) milkyWayLayer.classList.add('hidden');
+            if (solarLayer) solarLayer.classList.add('hidden');
+            if (neptuneEl) {
+                neptuneEl.classList.add('hidden');
+                neptuneEl.classList.remove('planet-charging', 'chibi-neptune-enter');
+            }
+            if (orbitTrail) orbitTrail.classList.add('hidden');
+            if (explosionFlash) {
+                explosionFlash.classList.add('hidden');
+                explosionFlash.classList.remove('chibi-boom-flash');
+            }
+            if (explosionRing) {
+                explosionRing.classList.add('hidden');
+                explosionRing.classList.remove('chibi-ring-wave');
+            }
+            if (expOverlay) expOverlay.classList.remove('launch-shake');
+
+            // Mostrar la animación del título ROBUX
+            if (titleEl) {
+                titleEl.classList.add('hidden');
+                titleEl.classList.remove('chibi-title-reveal');
+            }
+            if (cinePacksStage) cinePacksStage.classList.add('hidden');
+            if (cinePacksGrid) cinePacksGrid.innerHTML = '';
+            if (explosionFlash) {
+                explosionFlash.classList.add('hidden');
+                explosionFlash.classList.remove('chibi-boom-flash');
+            }
+            if (explosionRing) {
+                explosionRing.classList.add('hidden');
+                explosionRing.classList.remove('chibi-ring-wave');
+            }
+            if (expOverlay) expOverlay.classList.remove('launch-shake');
+
+            // 0s - 1.3s: Destello inicial del título ROBUX
+            if (titleEl) {
+                titleEl.classList.remove('hidden', 'chibi-title-reveal');
+                void titleEl.offsetWidth;
+                titleEl.classList.add('chibi-title-reveal');
+            }
+            if (expStatus) expStatus.textContent = 'ROBUX • Preparando paquetes...';
+            SFX.confirm();
+
+            // 1.1s: Aparecen los paquetes revueltos y se van organizando en orden
+            setTimeout(() => {
+                if (titleEl) {
+                    titleEl.classList.add('hidden');
+                    titleEl.classList.remove('chibi-title-reveal');
+                }
+                if (cinePacksStage && cinePacksGrid) {
+                    const theme = CELESTIAL_THEMES[currentTheme] || CELESTIAL_THEMES.neptune;
+                    cinePacksStage.classList.toggle('max-w-5xl', targetMode === 'desktop');
+                    cinePacksStage.classList.toggle('max-w-lg', targetMode !== 'desktop');
+                    cinePacksGrid.className = targetMode === 'desktop'
+                        ? 'grid grid-cols-5 gap-4'
+                        : 'grid grid-cols-2 gap-3 sm:gap-3.5';
+                    const offsets = [
+                        { x: -135, y: -85, rot: -24 },
+                        { x: 140, y: -70, rot: 22 },
+                        { x: -155, y: 20, rot: 19 },
+                        { x: 145, y: 35, rot: -21 },
+                        { x: -120, y: 95, rot: -16 },
+                        { x: 125, y: 105, rot: 18 },
+                        { x: -160, y: 145, rot: 25 },
+                        { x: 150, y: 135, rot: -18 },
+                        { x: -95, y: 175, rot: -14 },
+                        { x: 110, y: 180, rot: 16 }
+                    ];
+                    cinePacksGrid.innerHTML = OFFERS.map((offer, idx) => {
+                        const off = offsets[idx % offsets.length];
+                        const isSelected = selectedRobux === offer.robux;
+                        const popularBadge = offer.popular
+                            ? `<div class="popular-badge absolute -top-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-full bg-gradient-to-r ${theme.pillGrad} border border-white/50 text-[9px] font-black text-slate-950 tracking-wide whitespace-nowrap">
+                                ★ MÁS POPULAR ★
+                               </div>`
+                            : '';
+                        const cardLayoutClass = targetMode === 'desktop'
+                            ? 'flex-col items-center text-center p-4 gap-2.5'
+                            : 'items-center gap-3 p-3.5 text-left';
+                        return `
+                            <div class="cine-pack-tile offer-card shimmer-offer relative w-full rounded-2xl bg-gradient-to-b ${theme.cardGrad} border ${isSelected ? `selected ${theme.selectedBorder}` : theme.cardBorder} shadow-[0_6px_20px_-8px_var(--theme-glow-soft)] flex ${cardLayoutClass}"
+                                style="--cine-x:${off.x}px; --cine-y:${off.y}px; --cine-rot:${off.rot}deg; animation-delay:${idx * 120}ms;">
+                                ${popularBadge}
+                                <span class="w-11 h-11 shrink-0 rounded-xl ${theme.iconBox} text-white flex items-center justify-center shadow-inner">
+                                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                        <path d="M12 2.2L20.5 7.1v9.8L12 21.8 3.5 16.9V7.1L12 2.2z" stroke-width="2" stroke-linejoin="round"/>
+                                        <path d="M12 5.4l5.7 3.3v6.6L12 18.6l-5.7-3.3V8.7L12 5.4z" stroke-width="2.1" stroke-linejoin="round"/>
+                                        <rect x="9.5" y="9.5" width="5" height="5" rx="0.6" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-lg sm:text-xl font-black text-white leading-none tracking-tight">${formatNumber(offer.robux)}</div>
+                                    <div class="text-[10px] font-extrabold ${theme.subtextClass} tracking-wider uppercase mt-0.5">ROBUX</div>
+                                    <div class="mt-1.5 inline-block px-2.5 py-0.5 rounded-full bg-gradient-to-r ${theme.pillGrad} text-slate-950 text-[11px] font-black shadow-[0_0_10px_var(--theme-glow-soft)]">
+                                        $${formatNumber(offer.robux * COP_PER_ROBUX)}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    cinePacksStage.classList.remove('hidden');
+                }
+                if (expStatus) expStatus.textContent = 'Organizando paquetes...';
+            }, 1100);
+
+            // 4.1s: Inicio de transición de salida
+            setTimeout(() => {
+                if (sceneWrap) sceneWrap.classList.add('chibi-zoom-out');
+                if (expOverlay) expOverlay.classList.add('opacity-0', 'transition-opacity', 'duration-700');
+            }, 4100);
+
+            // 5.0s: Finaliza la cinemática y acomoda cada paquete y sección en orden
+            setTimeout(() => {
+                document.body.setAttribute('data-device', targetMode);
+                if (expOverlay) {
+                    expOverlay.classList.add('hidden', 'launch-shake');
+                    expOverlay.classList.remove('flex', 'opacity-0', 'transition-opacity', 'duration-500', 'duration-700');
+                }
+                if (sceneWrap) sceneWrap.classList.remove('chibi-zoom-out');
+                if (cinePacksStage) cinePacksStage.classList.add('hidden');
+                if (cinePacksGrid) cinePacksGrid.innerHTML = '';
+                if (titleEl) {
+                    titleEl.classList.add('hidden');
+                    titleEl.classList.remove('chibi-title-reveal');
+                }
+                if (!spaceAmbienceActive) {
+                    startSpaceAmbience();
+                }
+                renderOffers();
+                resizeCanvas();
+                initAmbientParticles();
+                scheduleMoonFollow();
+                window.isLaunchingDevice = false;
+            }, 5000);
+        }
+
+        function playPlanetExplosionSequence() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            try {
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const ctx = audioCtx;
+                const now = ctx.currentTime;
+
+                // 1) Rugido grave ascendente durante 9.4 segundos
+                const rumbleOsc = ctx.createOscillator();
+                const rumbleSub = ctx.createOscillator();
+                const rumbleGain = ctx.createGain();
+                rumbleOsc.type = 'sawtooth';
+                rumbleSub.type = 'triangle';
+                rumbleOsc.frequency.setValueAtTime(52, now);
+                rumbleOsc.frequency.exponentialRampToValueAtTime(260, now + 9.35);
+                rumbleSub.frequency.setValueAtTime(34, now);
+                rumbleSub.frequency.exponentialRampToValueAtTime(120, now + 9.35);
+
+                const rumbleFilter = ctx.createBiquadFilter();
+                rumbleFilter.type = 'lowpass';
+                rumbleFilter.frequency.setValueAtTime(180, now);
+                rumbleFilter.frequency.exponentialRampToValueAtTime(2000, now + 9.35);
+
+                rumbleGain.gain.setValueAtTime(0.08, now);
+                rumbleGain.gain.exponentialRampToValueAtTime(0.7, now + 9.3);
+                rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 9.55);
+
+                rumbleOsc.connect(rumbleFilter);
+                rumbleSub.connect(rumbleFilter);
+                rumbleFilter.connect(rumbleGain);
+                rumbleGain.connect(ctx.destination);
+                rumbleOsc.start(now);
+                rumbleSub.start(now);
+                rumbleOsc.stop(now + 9.6);
+                rumbleSub.stop(now + 9.6);
+
+                // 1.5) Lamentos y rugidos agudos del dragón modulados en frecuencia
+                [0.4, 2.7, 5.1, 7.3].forEach((offset, idx) => {
+                    const roarStart = now + offset;
+                    const roarOsc = ctx.createOscillator();
+                    const roarMod = ctx.createOscillator();
+                    const roarModGain = ctx.createGain();
+                    const roarFilter = ctx.createBiquadFilter();
+                    const roarGain = ctx.createGain();
+
+                    roarOsc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+                    roarOsc.frequency.setValueAtTime(idx % 2 === 0 ? 190 : 320, roarStart);
+                    roarOsc.frequency.exponentialRampToValueAtTime(idx % 2 === 0 ? 78 : 135, roarStart + 1.55);
+
+                    roarMod.type = 'sine';
+                    roarMod.frequency.setValueAtTime(26 + idx * 5, roarStart);
+                    roarModGain.gain.setValueAtTime(42, roarStart);
+                    roarMod.connect(roarModGain);
+                    roarModGain.connect(roarOsc.frequency);
+
+                    roarFilter.type = 'bandpass';
+                    roarFilter.frequency.setValueAtTime(idx % 2 === 0 ? 520 : 980, roarStart);
+                    roarFilter.Q.setValueAtTime(2.6, roarStart);
+
+                    roarGain.gain.setValueAtTime(0.001, roarStart);
+                    roarGain.gain.exponentialRampToValueAtTime(0.42, roarStart + 0.18);
+                    roarGain.gain.exponentialRampToValueAtTime(0.001, roarStart + 1.6);
+
+                    roarOsc.connect(roarFilter);
+                    roarFilter.connect(roarGain);
+                    roarGain.connect(ctx.destination);
+                    roarOsc.start(roarStart);
+                    roarMod.start(roarStart);
+                    roarOsc.stop(roarStart + 1.65);
+                    roarMod.stop(roarStart + 1.65);
+                });
+
+                // 2) Explosión fuerte con ruido blanco filtrado + impacto subgrave a los 9.4s
+                const boomTime = now + 9.4;
+                const bufferSize = Math.floor(ctx.sampleRate * 0.9);
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.25));
+                }
+                const boomNoise = ctx.createBufferSource();
+                boomNoise.buffer = noiseBuffer;
+                const boomFilter = ctx.createBiquadFilter();
+                boomFilter.type = 'lowpass';
+                boomFilter.frequency.setValueAtTime(1600, boomTime);
+                boomFilter.frequency.exponentialRampToValueAtTime(120, boomTime + 0.85);
+                const boomGain = ctx.createGain();
+                boomGain.gain.setValueAtTime(0.95, boomTime);
+                boomGain.gain.exponentialRampToValueAtTime(0.001, boomTime + 0.88);
+                boomNoise.connect(boomFilter);
+                boomFilter.connect(boomGain);
+                boomGain.connect(ctx.destination);
+                boomNoise.start(boomTime);
+
+                const subImpact = ctx.createOscillator();
+                const subGain = ctx.createGain();
+                subImpact.type = 'sine';
+                subImpact.frequency.setValueAtTime(130, boomTime);
+                subImpact.frequency.exponentialRampToValueAtTime(28, boomTime + 0.75);
+                subGain.gain.setValueAtTime(0.9, boomTime);
+                subGain.gain.exponentialRampToValueAtTime(0.001, boomTime + 0.8);
+                subImpact.connect(subGain);
+                subGain.connect(ctx.destination);
+                subImpact.start(boomTime);
+                subImpact.stop(boomTime + 0.82);
+            } catch (_) {
+                // Ignorar si el navegador bloquea el audio
+            }
+        }
+
+        applyDeviceLayout();
         renderOffers();
         renderThemeOptions();
         mountSingleCreditRotator();
