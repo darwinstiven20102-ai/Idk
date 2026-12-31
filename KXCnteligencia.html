@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Asistente IA — Conversación Inteligente</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        surface: {
+                            light: '#ffffff',
+                            dark: '#212121',
+                        },
+                        sidebar: {
+                            light: '#f9f9f9',
+                            dark: '#171717',
+                        },
+                        bubble: {
+                            userLight: '#f4f4f4',
+                            userDark: '#2f2f2f',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Marked.js para renderizar Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Highlight.js para resaltado de sintaxis en bloques de código -->
+    <link id="hljs-theme-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <link id="hljs-theme-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" disabled>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Scrollbars discretos y suaves */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(156, 163, 175, 0.3) transparent;
+        }
+        *::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        *::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        *::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.3);
+            border-radius: 20px;
+        }
+        *::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(156, 163, 175, 0.5);
+        }
+
+        /* Estilos tipográficos y de elementos para el Markdown renderizado */
+        .markdown-body p {
+            margin-bottom: 0.75rem;
+            line-height: 1.65;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+            font-weight: 600;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+        .markdown-body h1 { font-size: 1.5rem; }
+        .markdown-body h2 { font-size: 1.25rem; }
+        .markdown-body h3 { font-size: 1.1rem; }
+        .markdown-body ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .markdown-body ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .markdown-body li {
+            margin-bottom: 0.35rem;
+            line-height: 1.6;
+        }
+        .markdown-body blockquote {
+            border-left: 3px solid #10a37f;
+            padding-left: 1rem;
+            margin: 0.75rem 0;
+            opacity: 0.85;
+            font-style: italic;
+        }
+        .markdown-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            display: block;
+        }
+        .markdown-body th, .markdown-body td {
+            border: 1px solid rgba(156, 163, 175, 0.3);
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+        }
+        .markdown-body th {
+            background-color: rgba(156, 163, 175, 0.1);
+            font-weight: 600;
+        }
+        .markdown-body code:not(pre code) {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            padding: 0.15em 0.4em;
+            border-radius: 0.375rem;
+            background-color: rgba(156, 163, 175, 0.18);
+        }
+        .markdown-body pre {
+            margin: 0;
+            padding: 1rem;
+            overflow-x: auto;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .markdown-body a {
+            color: #10a37f;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        /* Animación de entrada de mensajes */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-message {
+            animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Indicador de escritura animado */
+        @keyframes pulseDot {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .typing-dot {
+            animation: pulseDot 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Iluminación ambiental suave y efecto cristal */
+        .ambient-glow {
+            background:
+                radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.08), transparent 42%),
+                radial-gradient(circle at 88% 85%, rgba(20, 184, 166, 0.07), transparent 45%);
+        }
+        .dark .ambient-glow {
+            background:
+                radial-gradient(circle at 15% 12%, rgba(16, 185, 129, 0.11), transparent 45%),
+                radial-gradient(circle at 88% 85%, rgba(45, 212, 191, 0.08), transparent 48%);
+        }
+        .glass-panel {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+    </style>
+</head>
+<body class="bg-surface-light dark:bg-surface-dark text-neutral-900 dark:text-neutral-100 font-sans antialiased transition-colors duration-200 overflow-hidden h-[100dvh] flex relative selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-300">
+
+    <!-- Fondo ambiental sutil -->
+    <div aria-hidden="true" class="ambient-glow pointer-events-none fixed inset-0 z-0"></div>
+
+    <!-- Overlay para cerrar la barra lateral en pantallas móviles -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-30 hidden md:hidden transition-opacity duration-200"></div>
+
+    <!-- Barra Lateral Colapsable -->
+    <aside id="sidebar" class="fixed md:relative z-40 h-full w-72 bg-sidebar-light/95 dark:bg-sidebar-dark/95 glass-panel border-r border-neutral-200/80 dark:border-neutral-800/80 flex flex-col transition-all duration-300 ease-in-out -translate-x-full md:translate-x-0 shrink-0 shadow-sm">
+        <!-- Cabecera: Nuevo chat y botón ocultar -->
+        <div class="p-3.5 flex items-center justify-between gap-2">
+            <button id="new-chat-btn" type="button" class="flex-1 flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500/10 to-teal-500/10 hover:from-emerald-500/15 hover:to-teal-500/15 dark:from-emerald-500/15 dark:to-teal-500/10 dark:hover:from-emerald-500/25 dark:hover:to-teal-500/20 border border-emerald-500/25 dark:border-emerald-400/20 text-sm font-medium text-neutral-900 dark:text-neutral-100 transition-all duration-150 shadow-sm active:scale-[0.98]">
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                </span>
+                <span>Nuevo chat</span>
+            </button>
+            <button id="close-sidebar-btn" type="button" title="Ocultar barra lateral" class="p-2.5 rounded-xl hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition-colors">
+                <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Historial de Conversaciones -->
+        <div class="flex-1 overflow-y-auto px-3 py-2 space-y-1">
+            <div class="px-2.5 pb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                <span>Conversaciones</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500/70"></span>
+            </div>
+            <div id="chat-history-list" class="space-y-1">
+                <!-- Historial renderizado dinámicamente -->
+            </div>
+        </div>
+
+        <!-- Selector de Modo Claro / Oscuro -->
+        <div class="p-3 border-t border-neutral-200/80 dark:border-neutral-800/80">
+            <button id="theme-toggle-btn" type="button" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-neutral-200/60 dark:hover:bg-neutral-800/80 border border-transparent hover:border-neutral-200/80 dark:hover:border-neutral-700/60 text-sm font-medium text-neutral-700 dark:text-neutral-300 transition-all">
+                <span class="flex items-center gap-2.5">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-emerald-500"></i>
+                    <span id="theme-label">Modo oscuro</span>
+                </span>
+                <div class="w-9 h-5 bg-neutral-300 dark:bg-emerald-600 rounded-full relative transition-colors shadow-inner">
+                    <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-[3px] left-[3px] dark:translate-x-4 transition-transform shadow-sm"></div>
+                </div>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-1 flex flex-col h-full min-w-0 relative z-10">
+        <!-- Barra Superior -->
+        <header class="h-14 px-3 sm:px-5 flex items-center justify-between border-b border-neutral-200/60 dark:border-neutral-800/70 shrink-0 bg-surface-light/75 dark:bg-surface-dark/75 glass-panel z-10">
+            <div class="flex items-center gap-2.5">
+                <button id="open-sidebar-btn" type="button" title="Abrir barra lateral" class="p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors">
+                    <i data-lucide="panel-left-open" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2.5 select-none">
+                    <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-cyan-400 flex items-center justify-center shadow-md shadow-emerald-500/20 ring-1 ring-white/20">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-white"></i>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-semibold text-sm sm:text-base tracking-tight">Asistente IA</h1>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Listo
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones derechas: Botón API + Nuevo chat móvil -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="api-settings-btn" type="button" title="Configurar API Key de Gemini" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800/90 hover:bg-neutral-200/80 dark:hover:bg-neutral-700/80 border border-neutral-200/80 dark:border-neutral-700/70 text-xs sm:text-sm font-medium text-neutral-700 dark:text-neutral-200 transition-all shadow-sm active:scale-95">
+                    <i data-lucide="key" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    <span>API</span>
+                    <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 transition-colors" title="API Key configurada"></span>
+                </button>
+
+                <button id="mobile-new-chat-btn" type="button" title="Nuevo chat" class="p-2 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 md:hidden transition-colors">
+                    <i data-lucide="square-pen" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Área de Mensajes -->
+        <div id="messages-container" class="flex-1 overflow-y-auto px-4 sm:px-6 pb-6 scroll-smooth">
+            <!-- Pantalla de Bienvenida -->
+            <div id="welcome-screen" class="h-full max-w-2xl mx-auto flex flex-col items-center justify-center text-center py-10">
+                <div class="relative mb-6">
+                    <div aria-hidden="true" class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-emerald-500 to-teal-400 blur-xl opacity-30"></div>
+                    <div class="relative w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-cyan-400 flex items-center justify-center shadow-xl ring-1 ring-white/25">
+                        <i data-lucide="sparkles" class="w-8 h-8 text-white"></i>
+                    </div>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mb-2.5 bg-gradient-to-r from-neutral-900 via-neutral-700 to-neutral-900 dark:from-white dark:via-neutral-200 dark:to-neutral-400 bg-clip-text text-transparent">
+                    ¿En qué puedo ayudarte hoy?
+                </h2>
+                <p class="text-neutral-500 dark:text-neutral-400 text-sm sm:text-base max-w-md mb-8 leading-relaxed">
+                    Pregúntame lo que necesites. Respondo de forma directa, clara y conversacional.
+                </p>
+
+                <!-- Tarjetas de Sugerencias Rápidas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-xl text-left">
+                    <button type="button" class="suggestion-btn p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 hover:bg-white dark:hover:bg-neutral-800/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-sm group">
+                        <div class="font-medium mb-1 flex items-center gap-2 text-neutral-800 dark:text-neutral-200">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform">
+                                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                            </span>
+                            <span>Explícame algo complejo</span>
+                        </div>
+                        <div class="text-neutral-500 dark:text-neutral-400 text-xs leading-relaxed pl-9">¿Cómo funciona la computación cuántica en términos simples?</div>
+                    </button>
+
+                    <button type="button" class="suggestion-btn p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 hover:bg-white dark:hover:bg-neutral-800/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-sm group">
+                        <div class="font-medium mb-1 flex items-center gap-2 text-neutral-800 dark:text-neutral-200">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform">
+                                <i data-lucide="code-2" class="w-4 h-4"></i>
+                            </span>
+                            <span>Ayuda con programación</span>
+                        </div>
+                        <div class="text-neutral-500 dark:text-neutral-400 text-xs leading-relaxed pl-9">Escribe una función en Python para validar un correo electrónico.</div>
+                    </button>
+
+                    <button type="button" class="suggestion-btn p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 hover:bg-white dark:hover:bg-neutral-800/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-sm group">
+                        <div class="font-medium mb-1 flex items-center gap-2 text-neutral-800 dark:text-neutral-200">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform">
+                                <i data-lucide="pen-line" class="w-4 h-4"></i>
+                            </span>
+                            <span>Redacción profesional</span>
+                        </div>
+                        <div class="text-neutral-500 dark:text-neutral-400 text-xs leading-relaxed pl-9">Redacta un correo breve para solicitar una reunión de trabajo.</div>
+                    </button>
+
+                    <button type="button" class="suggestion-btn p-4 rounded-2xl bg-white/70 dark:bg-neutral-800/40 border border-neutral-200/80 dark:border-neutral-800 hover:border-emerald-500/40 dark:hover:border-emerald-500/40 hover:bg-white dark:hover:bg-neutral-800/70 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 text-sm group">
+                        <div class="font-medium mb-1 flex items-center gap-2 text-neutral-800 dark:text-neutral-200">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-500 group-hover:scale-105 transition-transform">
+                                <i data-lucide="table" class="w-4 h-4"></i>
+                            </span>
+                            <span>Comparativa rápida</span>
+                        </div>
+                        <div class="text-neutral-500 dark:text-neutral-400 text-xs leading-relaxed pl-9">Crea una tabla comparando JavaScript y Python para principiantes.</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lista de Mensajes Activos -->
+            <div id="messages-list" class="max-w-3xl mx-auto space-y-6 py-4 hidden"></div>
+        </div>
+
+        <!-- Caja de Entrada Inferior -->
+        <div class="px-4 sm:px-6 pb-4 pt-2 bg-gradient-to-t from-surface-light via-surface-light/95 to-transparent dark:from-surface-dark dark:via-surface-dark/95 dark:to-transparent shrink-0">
+            <div class="max-w-3xl mx-auto">
+                <form id="chat-form" class="relative flex items-end bg-white/90 dark:bg-neutral-800/90 glass-panel border border-neutral-200/90 dark:border-neutral-700/70 rounded-3xl px-4 py-2.5 shadow-lg shadow-black/[0.03] dark:shadow-black/25 focus-within:ring-2 focus-within:ring-emerald-500/35 focus-within:border-emerald-500/60 transition-all">
+                    <textarea
+                        id="user-input"
+                        rows="1"
+                        placeholder="Escribe tu mensaje aquí..."
+                        class="w-full max-h-40 bg-transparent border-0 focus:outline-none focus:ring-0 resize-none text-sm sm:text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-500 dark:placeholder-neutral-400 py-1 pr-2 leading-relaxed"
+                    ></textarea>
+                    <button
+                        type="submit"
+                        id="send-btn"
+                        disabled
+                        title="Enviar mensaje"
+                        class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shrink-0 transition-all shadow-sm shadow-emerald-500/25 disabled:from-neutral-300 disabled:to-neutral-300 dark:disabled:from-neutral-700 dark:disabled:to-neutral-700 disabled:text-neutral-500 disabled:shadow-none disabled:opacity-60 disabled:cursor-not-allowed hover:brightness-105 active:scale-95 mb-0.5"
+                    >
+                        <i data-lucide="arrow-up" class="w-4 h-4 stroke-[2.5]"></i>
+                    </button>
+                </form>
+                <p class="text-center text-[11px] text-neutral-400 dark:text-neutral-500 mt-2">
+                    Presiona <kbd class="px-1.5 py-0.5 rounded-md bg-neutral-200/70 dark:bg-neutral-800 border border-neutral-300/50 dark:border-neutral-700/60 font-mono text-[10px]">Enter</kbd> para enviar · <kbd class="px-1.5 py-0.5 rounded-md bg-neutral-200/70 dark:bg-neutral-800 border border-neutral-300/50 dark:border-neutral-700/60 font-mono text-[10px]">Shift + Enter</kbd> para nueva línea
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Configuración de API Key -->
+    <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
+        <div class="w-full max-w-md rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl overflow-hidden animate-message">
+            <div class="px-5 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 flex items-center justify-center">
+                        <i data-lucide="key" class="w-4 h-4 text-emerald-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-sm sm:text-base text-neutral-900 dark:text-white leading-tight">Configurar API de IA</h3>
+                        <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Google Gemini API Key</p>
+                    </div>
+                </div>
+                <button id="close-api-modal-btn" type="button" title="Cerrar" class="p-1.5 rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div>
+                    <label for="api-key-input" class="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5">
+                        Tu API Key de Gemini
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="text"
+                            id="api-key-input"
+                            placeholder="AQ.Ab8RN6K1PA2XQbVQQkZUcNJ8an6LW0UGp8sQ4qc4X5BlG4vhgA"
+                            autocomplete="off"
+                            spellcheck="false"
+                            class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm font-mono text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition-all"
+                        >
+                        <button
+                            type="button"
+                            id="toggle-api-visibility-btn"
+                            title="Mostrar u ocultar clave"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors"
+                        >
+                            <i id="api-eye-icon" data-lucide="eye-off" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-2.5 p-3 rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 border border-neutral-200/70 dark:border-neutral-700/50 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+                    <p>
+                        Tu clave se guarda <strong class="text-neutral-800 dark:text-neutral-200">únicamente de forma local</strong> en el almacenamiento de tu navegador (<code class="font-mono text-[11px]">localStorage</code>) y se utiliza para conectar directamente con la API de Gemini.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button
+                        type="button"
+                        id="delete-api-key-btn"
+                        class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors"
+                    >
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Borrar clave</span>
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button
+                            type="button"
+                            id="cancel-api-modal-btn"
+                            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            type="button"
+                            id="save-api-key-btn"
+                            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium shadow-sm transition-all active:scale-95"
+                        >
+                            Guardar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-200 z-50 flex items-center gap-2">
+        <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-text">Copiado al portapapeles</span>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. CONFIGURACIÓN DE LA API DE GEMINI
+        // ============================================================
+        const apiKey = "";
+        const DEFAULT_API_KEY = "AQ.Ab8RN6K1PA2XQbVQQkZUcNJ8an6LW0UGp8sQ4qc4X5BlG4vhgA";
+        const MODEL_NAME = "gemini-3-flash-preview";
+
+        const SYSTEM_INSTRUCTION =
+            "Eres un asistente de inteligencia artificial conversacional en español, inspirado en ChatGPT. " +
+            "Responde siempre de forma concreta, inteligente, directa, natural y bien redactada. " +
+            "Evita respuestas innecesariamente largas o relleno; ve directo al punto. " +
+            "Cuando te pregunten temas complejos, explícalos de forma sencilla, clara y fácil de entender. " +
+            "Utiliza Markdown (listas, negritas, tablas, bloques de código con su lenguaje) cuando ayude a organizar la respuesta. " +
+            "Mantén coherencia con el historial de la conversación.";
+
+        // ============================================================
+        // 2. ESTADO GLOBAL Y CLAVES DE ALMACENAMIENTO
+        // ============================================================
+        const STORAGE_KEY_CHATS = "ai_chat_platform_conversations_v1";
+        const STORAGE_KEY_THEME = "ai_chat_platform_theme_v1";
+        const STORAGE_KEY_API = "ai_chat_platform_api_key_v1";
+
+        let conversations = [];
+        let activeChatId = null;
+        let isGenerating = false;
+        let desktopSidebarOpen = true;
+
+        // Referencias a elementos del DOM
+        const sidebar = document.getElementById("sidebar");
+        const sidebarOverlay = document.getElementById("sidebar-overlay");
+        const openSidebarBtn = document.getElementById("open-sidebar-btn");
+        const closeSidebarBtn = document.getElementById("close-sidebar-btn");
+        const newChatBtn = document.getElementById("new-chat-btn");
+        const mobileNewChatBtn = document.getElementById("mobile-new-chat-btn");
+        const chatHistoryList = document.getElementById("chat-history-list");
+        const themeToggleBtn = document.getElementById("theme-toggle-btn");
+        const themeIcon = document.getElementById("theme-icon");
+        const themeLabel = document.getElementById("theme-label");
+        const hljsDark = document.getElementById("hljs-theme-dark");
+        const hljsLight = document.getElementById("hljs-theme-light");
+        const welcomeScreen = document.getElementById("welcome-screen");
+        const messagesContainer = document.getElementById("messages-container");
+        const messagesList = document.getElementById("messages-list");
+        const chatForm = document.getElementById("chat-form");
+        const userInput = document.getElementById("user-input");
+        const sendBtn = document.getElementById("send-btn");
+        const toast = document.getElementById("toast");
+        const toastText = document.getElementById("toast-text");
+
+        const apiSettingsBtn = document.getElementById("api-settings-btn");
+        const apiStatusDot = document.getElementById("api-status-dot");
+        const apiModal = document.getElementById("api-modal");
+        const closeApiModalBtn = document.getElementById("close-api-modal-btn");
+        const cancelApiModalBtn = document.getElementById("cancel-api-modal-btn");
+        const apiKeyInput = document.getElementById("api-key-input");
+        const toggleApiVisibilityBtn = document.getElementById("toggle-api-visibility-btn");
+        const apiEyeIcon = document.getElementById("api-eye-icon");
+        const saveApiKeyBtn = document.getElementById("save-api-key-btn");
+        const deleteApiKeyBtn = document.getElementById("delete-api-key-btn");
+
+        // ============================================================
+        // 3. GESTIÓN DE API KEY
+        // ============================================================
+        function getSavedApiKey() {
+            try {
+                return (localStorage.getItem(STORAGE_KEY_API) || "").trim();
+            } catch (err) {
+                return "";
+            }
+        }
+
+        function ensureDefaultApiKeySaved() {
+            const keyToUse = DEFAULT_API_KEY.trim();
+            if (!keyToUse) return;
+            try {
+                if (!getSavedApiKey()) {
+                    localStorage.setItem(STORAGE_KEY_API, keyToUse);
+                }
+            } catch (err) {
+                console.warn("No se pudo guardar la clave automáticamente en localStorage:", err);
+            }
+        }
+
+        function getActiveApiKey() {
+            return getSavedApiKey() || apiKey.trim() || DEFAULT_API_KEY.trim();
+        }
+
+        function updateApiStatusIndicator() {
+            const hasKey = Boolean(getActiveApiKey());
+            if (hasKey) {
+                apiStatusDot.classList.remove("bg-amber-400");
+                apiStatusDot.classList.add("bg-emerald-500");
+                apiStatusDot.setAttribute("title", "API Key configurada");
+            } else {
+                apiStatusDot.classList.remove("bg-emerald-500");
+                apiStatusDot.classList.add("bg-amber-400");
+                apiStatusDot.setAttribute("title", "Sin clave configurada");
+            }
+        }
+
+        function openApiModal() {
+            const saved = getSavedApiKey();
+            apiKeyInput.value = saved || DEFAULT_API_KEY;
+            apiKeyInput.type = "text";
+            apiEyeIcon.setAttribute("data-lucide", "eye-off");
+
+            if (saved) {
+                deleteApiKeyBtn.classList.remove("hidden");
+                deleteApiKeyBtn.classList.add("flex");
+            } else {
+                deleteApiKeyBtn.classList.add("hidden");
+                deleteApiKeyBtn.classList.remove("flex");
+            }
+
+            apiModal.classList.remove("hidden");
+            apiModal.classList.add("flex");
+            lucide.createIcons();
+            setTimeout(() => apiKeyInput.focus(), 50);
+        }
+
+        function closeApiModal() {
+            apiModal.classList.add("hidden");
+            apiModal.classList.remove("flex");
+        }
+
+        apiSettingsBtn.addEventListener("click", openApiModal);
+        closeApiModalBtn.addEventListener("click", closeApiModal);
+        cancelApiModalBtn.addEventListener("click", closeApiModal);
+
+        apiModal.addEventListener("click", (e) => {
+            if (e.target === apiModal) closeApiModal();
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !apiModal.classList.contains("hidden")) {
+                closeApiModal();
+            }
+        });
+
+        toggleApiVisibilityBtn.addEventListener("click", () => {
+            const isPassword = apiKeyInput.type === "password";
+            apiKeyInput.type = isPassword ? "text" : "password";
+            apiEyeIcon.setAttribute("data-lucide", isPassword ? "eye-off" : "eye");
+            lucide.createIcons();
+        });
+
+        saveApiKeyBtn.addEventListener("click", () => {
+            const newKey = apiKeyInput.value.trim();
+            if (!newKey) {
+                showToast("Por favor, pega una API Key válida");
+                apiKeyInput.focus();
+                return;
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY_API, newKey);
+                updateApiStatusIndicator();
+                closeApiModal();
+                showToast("API Key guardada correctamente");
+            } catch (err) {
+                showToast("No se pudo guardar la clave en el navegador");
+            }
+        });
+
+        apiKeyInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                saveApiKeyBtn.click();
+            }
+        });
+
+        deleteApiKeyBtn.addEventListener("click", () => {
+            try {
+                localStorage.removeItem(STORAGE_KEY_API);
+                apiKeyInput.value = DEFAULT_API_KEY;
+                updateApiStatusIndicator();
+                closeApiModal();
+                showToast("Clave personalizada eliminada");
+            } catch (err) {
+                showToast("No se pudo eliminar la clave");
+            }
+        });
+
+        // ============================================================
+        // 4. MARKED.JS + HIGHLIGHT.JS
+        // ============================================================
+        const renderer = new marked.Renderer();
+        renderer.code = function(code, language) {
+            let text = code;
+            let lang = language;
+            if (typeof code === "object" && code !== null) {
+                text = code.text || "";
+                lang = code.lang || "";
+            }
+            const validLang = (lang && hljs.getLanguage(lang)) ? lang : "plaintext";
+            const highlighted = hljs.highlight(text, { language: validLang }).value;
+            const displayLang = lang || "código";
+            const safeEncoded = encodeURIComponent(text);
+
+            return `
+                <div class="my-3 rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-700/70 bg-neutral-50 dark:bg-[#0d1117]">
+                    <div class="flex items-center justify-between px-3.5 py-2 bg-neutral-200/70 dark:bg-neutral-800/90 text-xs text-neutral-600 dark:text-neutral-300 border-b border-neutral-200 dark:border-neutral-700/60">
+                        <span class="font-mono font-medium">${escapeHtml(displayLang)}</span>
+                        <button type="button" onclick="copyCodeBlock(this, '${safeEncoded}')" class="flex items-center gap-1.5 hover:text-neutral-900 dark:hover:text-white transition-colors px-1.5 py-0.5 rounded">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copiar código</span>
+                        </button>
+                    </div>
+                    <pre class="!m-0 !p-3.5 overflow-x-auto"><code class="hljs language-${validLang} font-mono text-[13px]">${highlighted}</code></pre>
+                </div>
+            `;
+        };
+
+        marked.setOptions({
+            renderer: renderer,
+            breaks: true,
+            gfm: true
+        });
+
+        // ============================================================
+        // 5. UTILIDADES DE INTERFAZ Y PORTAPAPELES
+        // ============================================================
+        function showToast(message) {
+            toastText.textContent = message;
+            toast.classList.remove("opacity-0", "pointer-events-none");
+            toast.classList.add("opacity-100");
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                toast.classList.remove("opacity-100");
+                toast.classList.add("opacity-0", "pointer-events-none");
+            }, 2500);
+        }
+
+        function fallbackCopyText(text) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                return true;
+            } catch (err) {
+                return false;
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        window.copyCodeBlock = function(btn, encodedCode) {
+            const code = decodeURIComponent(encodedCode);
+            const ok = fallbackCopyText(code);
+            if (ok) {
+                const span = btn.querySelector("span");
+                const original = span.textContent;
+                span.textContent = "¡Copiado!";
+                setTimeout(() => { span.textContent = original; }, 1800);
+                showToast("Código copiado al portapapeles");
+            }
+        };
+
+        function copyResponseText(text, btn) {
+            const ok = fallbackCopyText(text);
+            if (ok) {
+                showToast("Respuesta copiada");
+                if (btn) {
+                    const icon = btn.querySelector("i");
+                    if (icon) {
+                        icon.setAttribute("data-lucide", "check");
+                        lucide.createIcons();
+                        setTimeout(() => {
+                            icon.setAttribute("data-lucide", "copy");
+                            lucide.createIcons();
+                        }, 1800);
+                    }
+                }
+            }
+        }
+
+        function scrollToBottom() {
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function autoResizeTextarea() {
+            userInput.style.height = "auto";
+            userInput.style.height = Math.min(userInput.scrollHeight, 160) + "px";
+            sendBtn.disabled = !userInput.value.trim() || isGenerating;
+        }
+
+        // ============================================================
+        // 6. MODO CLARO / OSCURO
+        // ============================================================
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            if (theme === "dark") {
+                html.classList.add("dark");
+                themeLabel.textContent = "Modo oscuro";
+                themeIcon.setAttribute("data-lucide", "moon");
+                hljsDark.disabled = false;
+                hljsLight.disabled = true;
+            } else {
+                html.classList.remove("dark");
+                themeLabel.textContent = "Modo claro";
+                themeIcon.setAttribute("data-lucide", "sun");
+                hljsDark.disabled = true;
+                hljsLight.disabled = false;
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY_THEME, theme);
+            } catch (err) {
+                // Ignorar restricciones de almacenamiento si ocurren
+            }
+            lucide.createIcons();
+        }
+
+        themeToggleBtn.addEventListener("click", () => {
+            const isDark = document.documentElement.classList.contains("dark");
+            applyTheme(isDark ? "light" : "dark");
+        });
+
+        // ============================================================
+        // 7. BARRA LATERAL COLAPSABLE
+        // ============================================================
+        function isMobile() {
+            return window.innerWidth < 768;
+        }
+
+        function openSidebar() {
+            if (isMobile()) {
+                sidebar.classList.remove("-translate-x-full");
+                sidebarOverlay.classList.remove("hidden");
+            } else {
+                desktopSidebarOpen = true;
+                sidebar.classList.remove("md:hidden");
+                sidebar.classList.add("md:flex");
+            }
+        }
+
+        function closeSidebar() {
+            if (isMobile()) {
+                sidebar.classList.add("-translate-x-full");
+                sidebarOverlay.classList.add("hidden");
+            } else {
+                desktopSidebarOpen = false;
+                sidebar.classList.add("md:hidden");
+                sidebar.classList.remove("md:flex");
+            }
+        }
+
+        openSidebarBtn.addEventListener("click", () => {
+            if (isMobile()) {
+                openSidebar();
+            } else if (desktopSidebarOpen) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        closeSidebarBtn.addEventListener("click", closeSidebar);
+        sidebarOverlay.addEventListener("click", closeSidebar);
+
+        // ============================================================
+        // 8. GESTIÓN DE CONVERSACIONES EN LOCALSTORAGE
+        // ============================================================
+        function loadConversations() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_CHATS);
+                conversations = raw ? JSON.parse(raw) : [];
+            } catch (err) {
+                conversations = [];
+            }
+        }
+
+        function saveConversations() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CHATS, JSON.stringify(conversations));
+            } catch (err) {
+                console.warn("No se pudo guardar el historial en localStorage:", err);
+            }
+        }
+
+        function createNewChat() {
+            activeChatId = null;
+            renderHistoryList();
+            renderMessages();
+            userInput.focus();
+            if (isMobile()) closeSidebar();
+        }
+
+        function getActiveChat() {
+            return conversations.find((c) => c.id === activeChatId) || null;
+        }
+
+        function deleteChat(id, event) {
+            event.stopPropagation();
+            conversations = conversations.filter((c) => c.id !== id);
+            if (activeChatId === id) {
+                activeChatId = null;
+            }
+            saveConversations();
+            renderHistoryList();
+            renderMessages();
+            showToast("Conversación eliminada");
+        }
+
+        function selectChat(id) {
+            activeChatId = id;
+            renderHistoryList();
+            renderMessages();
+            if (isMobile()) closeSidebar();
+        }
+
+        function renderHistoryList() {
+            chatHistoryList.innerHTML = "";
+            if (conversations.length === 0) {
+                chatHistoryList.innerHTML = `
+                    <p class="px-2 py-4 text-xs text-neutral-400 dark:text-neutral-500 text-center">
+                        Aún no hay conversaciones guardadas.
+                    </p>
+                `;
+                return;
+            }
+
+            conversations.forEach((chat) => {
+                const isActive = chat.id === activeChatId;
+                const item = document.createElement("div");
+                item.className = `group flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm cursor-pointer transition-colors ${
+                    isActive
+                        ? "bg-neutral-200/80 dark:bg-neutral-800 text-neutral-900 dark:text-white font-medium"
+                        : "text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/60"
+                }`;
+                item.onclick = () => selectChat(chat.id);
+
+                item.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5 shrink-0 opacity-70"></i>
+                        <span class="truncate">${escapeHtml(chat.title)}</span>
+                    </div>
+                    <button type="button" title="Borrar conversación" class="delete-chat-btn opacity-70 sm:opacity-0 sm:group-hover:opacity-100 p-1 rounded-lg hover:bg-red-500/15 hover:text-red-500 transition-all shrink-0">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+
+                item.querySelector(".delete-chat-btn").addEventListener("click", (e) => deleteChat(chat.id, e));
+                chatHistoryList.appendChild(item);
+            });
+            lucide.createIcons();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============================================================
+        // 9. RENDERIZADO DE MENSAJES
+        // ============================================================
+        function createMessageElement(role, text, isError = false) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "animate-message flex w-full " + (role === "user" ? "justify-end" : "justify-start");
+
+            if (role === "user") {
+                // Mensaje del usuario sin contenedor ni etiqueta "Tú", identificado con un ícono circular
+                wrapper.innerHTML = `
+                    <div class="flex items-start gap-2.5 max-w-[85%] sm:max-w-[75%]">
+                        <div class="text-neutral-900 dark:text-neutral-100 text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap break-words text-right">
+                            ${escapeHtml(text)}
+                        </div>
+                        <div class="w-7 h-7 rounded-lg bg-neutral-200 dark:bg-neutral-800 border border-neutral-300/80 dark:border-neutral-700/80 flex items-center justify-center shrink-0 mt-0.5 text-neutral-700 dark:text-neutral-200 shadow-sm">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const bubbleBg = isError
+                    ? "bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-300"
+                    : "text-neutral-800 dark:text-neutral-100";
+
+                const renderedHtml = isError ? `<p class="text-sm">${escapeHtml(text)}</p>` : marked.parse(text);
+
+                wrapper.innerHTML = `
+                    <div class="flex items-start gap-3 w-full max-w-full">
+                        <div class="w-7 h-7 rounded-lg ${isError ? "bg-red-500" : "bg-gradient-to-tr from-emerald-500 to-teal-400"} flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                            <i data-lucide="${isError ? "alert-triangle" : "sparkles"}" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="markdown-body text-sm sm:text-[15px] ${bubbleBg} ${isError ? "p-3.5 rounded-2xl" : ""}">
+                                ${renderedHtml}
+                            </div>
+                            ${!isError ? `
+                            <div class="mt-2 flex items-center gap-1">
+                                <button type="button" class="copy-msg-btn flex items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 px-2 py-1 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" title="Copiar respuesta">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copiar</span>
+                                </button>
+                            </div>
+                            ` : ""}
+                        </div>
+                    </div>
+                `;
+
+                const copyBtn = wrapper.querySelector(".copy-msg-btn");
+                if (copyBtn) {
+                    copyBtn.addEventListener("click", () => copyResponseText(text, copyBtn));
+                }
+            }
+
+            return wrapper;
+        }
+
+        function createTypingIndicator() {
+            const div = document.createElement("div");
+            div.id = "typing-indicator";
+            div.className = "animate-message flex items-start gap-3 w-full";
+            div.innerHTML = `
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shrink-0 shadow-sm">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+                </div>
+                <div class="flex items-center gap-1.5 py-2.5 px-1">
+                    <span class="typing-dot w-2 h-2 rounded-full bg-neutral-400 dark:bg-neutral-500"></span>
+                    <span class="typing-dot w-2 h-2 rounded-full bg-neutral-400 dark:bg-neutral-500"></span>
+                    <span class="typing-dot w-2 h-2 rounded-full bg-neutral-400 dark:bg-neutral-500"></span>
+                </div>
+            `;
+            return div;
+        }
+
+        function renderMessages() {
+            const chat = getActiveChat();
+            if (!chat || chat.messages.length === 0) {
+                welcomeScreen.classList.remove("hidden");
+                messagesList.classList.add("hidden");
+                messagesList.innerHTML = "";
+                return;
+            }
+
+            welcomeScreen.classList.add("hidden");
+            messagesList.classList.remove("hidden");
+            messagesList.innerHTML = "";
+
+            chat.messages.forEach((msg) => {
+                messagesList.appendChild(createMessageElement(msg.role, msg.text, msg.isError));
+            });
+
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        // ============================================================
+        // 10. LLAMADA A LA API DE GEMINI CON BACKOFF EXPONENCIAL
+        // ============================================================
+        async function fetchGeminiWithRetry(payload, maxRetries = 3) {
+            const currentKey = getActiveApiKey();
+            const dynamicUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(currentKey)}`;
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(dynamicUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if ((response.status === 429 || response.status >= 500) && attempt < maxRetries - 1) {
+                            await new Promise((res) => setTimeout(res, delay));
+                            delay *= 2;
+                            continue;
+                        }
+                        const errorData = await response.json().catch(() => ({}));
+                        const msg = errorData?.error?.message || `Error HTTP ${response.status}`;
+                        throw new Error(msg);
+                    }
+
+                    const data = await response.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) {
+                        throw new Error("La API no devolvió ninguna respuesta de texto.");
+                    }
+                    return text;
+                } catch (err) {
+                    if (attempt === maxRetries - 1) throw err;
+                    await new Promise((res) => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // ============================================================
+        // 11. ENVÍO DE MENSAJES
+        // ============================================================
+        async function handleSendMessage(promptText) {
+            const text = (promptText !== undefined ? promptText : userInput.value).trim();
+            if (!text || isGenerating) return;
+
+            // Comando secreto para mostrar y abrir la configuración de API Key
+            if (text === "AbreApi123") {
+                userInput.value = "";
+                autoResizeTextarea();
+                apiSettingsBtn.classList.remove("hidden");
+                apiSettingsBtn.classList.add("inline-flex");
+                lucide.createIcons();
+                openApiModal();
+                showToast("Botón de API habilitado");
+                return;
+            }
+
+            if (!getActiveApiKey()) {
+                openApiModal();
+                showToast("Pega tu API Key de Gemini para comenzar");
+                return;
+            }
+
+            if (!activeChatId) {
+                const newId = "chat_" + Date.now();
+                const title = text.length > 36 ? text.slice(0, 36) + "…" : text;
+                const newChat = {
+                    id: newId,
+                    title: title,
+                    messages: [],
+                    updatedAt: Date.now()
+                };
+                conversations.unshift(newChat);
+                activeChatId = newId;
+            }
+
+            const chat = getActiveChat();
+            chat.messages.push({ role: "user", text: text });
+            chat.updatedAt = Date.now();
+
+            userInput.value = "";
+            autoResizeTextarea();
+            saveConversations();
+            renderHistoryList();
+
+            welcomeScreen.classList.add("hidden");
+            messagesList.classList.remove("hidden");
+            messagesList.appendChild(createMessageElement("user", text));
+
+            isGenerating = true;
+            sendBtn.disabled = true;
+            const typingEl = createTypingIndicator();
+            messagesList.appendChild(typingEl);
+            lucide.createIcons();
+            scrollToBottom();
+
+            const contents = chat.messages
+                .filter((m) => !m.isError)
+                .map((m) => ({
+                    role: m.role === "user" ? "user" : "model",
+                    parts: [{ text: m.text }]
+                }));
+
+            const payload = {
+                contents: contents,
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_INSTRUCTION }]
+                }
+            };
+
+            try {
+                const reply = await fetchGeminiWithRetry(payload);
+                typingEl.remove();
+
+                chat.messages.push({ role: "model", text: reply });
+                chat.updatedAt = Date.now();
+                saveConversations();
+
+                messagesList.appendChild(createMessageElement("model", reply));
+                lucide.createIcons();
+                scrollToBottom();
+            } catch (error) {
+                typingEl.remove();
+                const friendlyMsg = `No se pudo conectar con la inteligencia artificial (${error.message}). Por favor, verifica tu API Key e intenta nuevamente.`;
+                chat.messages.push({ role: "model", text: friendlyMsg, isError: true });
+                saveConversations();
+
+                messagesList.appendChild(createMessageElement("model", friendlyMsg, true));
+                lucide.createIcons();
+                scrollToBottom();
+            } finally {
+                isGenerating = false;
+                autoResizeTextarea();
+                userInput.focus();
+            }
+        }
+
+        chatForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            handleSendMessage();
+        });
+
+        userInput.addEventListener("input", autoResizeTextarea);
+
+        userInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage();
+            }
+        });
+
+        newChatBtn.addEventListener("click", createNewChat);
+        mobileNewChatBtn.addEventListener("click", createNewChat);
+
+        document.querySelectorAll(".suggestion-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const prompt = btn.querySelector("div:last-child").textContent.trim();
+                handleSendMessage(prompt);
+            });
+        });
+
+        // ============================================================
+        // 12. INICIALIZACIÓN
+        // ============================================================
+        function init() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || "dark";
+            applyTheme(savedTheme);
+
+            // Guardar automáticamente la API Key al abrir la página para que la IA funcione sin pasos extra
+            ensureDefaultApiKeySaved();
+
+            updateApiStatusIndicator();
+            loadConversations();
+            renderHistoryList();
+            renderMessages();
+            lucide.createIcons();
+        }
+
+        init();
+    </script>
+</body>
+</html>
