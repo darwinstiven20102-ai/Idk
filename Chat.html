@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PulseDM — Mensajería Instantánea</title>
+
+  <!-- Tipografía moderna Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Iconos Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            pulse: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              400: '#2dd4bf',
+              500: '#0d9488',
+              600: '#0f766e',
+              900: '#134e4a',
+            },
+            slatebrand: {
+              850: '#172033',
+              900: '#0f172a',
+              950: '#070b14',
+            }
+          },
+          boxShadow: {
+            'app': '0 24px 60px -15px rgba(15, 23, 42, 0.16)',
+            'float': '0 10px 25px -5px rgba(13, 148, 136, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Ajustes mobile-first, scrollbars suaves y transiciones fluidas */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #eef2f6;
+      color: #0f172a;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.25);
+      border-radius: 9999px;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .glass-header {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    .login-mesh {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(at 15% 15%, rgba(45, 212, 191, 0.24) 0px, transparent 55%),
+        radial-gradient(at 88% 22%, rgba(99, 102, 241, 0.22) 0px, transparent 52%),
+        radial-gradient(at 50% 95%, rgba(13, 148, 136, 0.26) 0px, transparent 58%);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pulse-100 selection:text-pulse-900">
+
+  <!-- =========================================================================
+       REGLAS DE SEGURIDAD RECOMENDADAS PARA FIREBASE CONSOLE
+       -------------------------------------------------------------------------
+       COPIA ESTAS REGLAS EN CLOUD FIRESTORE -> RULES:
+
+       rules_version = '2';
+       service cloud.firestore {
+         match /databases/{database}/documents {
+           function isSignedIn() {
+             return request.auth != null;
+           }
+           function isOwner(userId) {
+             return isSignedIn() && request.auth.uid == userId;
+           }
+
+           match /users/{userId} {
+             allow read: if isSignedIn();
+             allow create: if isOwner(userId)
+               && request.resource.data.uid == userId
+               && request.resource.data.usernameLower is string
+               && request.resource.data.usernameLower.size() >= 3;
+             allow update: if isOwner(userId)
+               && request.resource.data.uid == resource.data.uid;
+             allow delete: if isOwner(userId);
+           }
+
+           match /usernames/{usernameLower} {
+             allow read: if isSignedIn();
+             allow create: if isSignedIn()
+               && request.resource.data.uid == request.auth.uid
+               && !exists(/databases/$(database)/documents/usernames/$(usernameLower));
+             allow delete: if isSignedIn()
+               && resource.data.uid == request.auth.uid;
+             allow update: if false;
+           }
+
+           match /conversations/{chatId} {
+             allow read: if isSignedIn()
+               && (resource == null || request.auth.uid in resource.data.participants);
+             allow create: if isSignedIn()
+               && request.auth.uid in request.resource.data.participants
+               && request.resource.data.participants.size() == 2;
+             allow update: if isSignedIn()
+               && request.auth.uid in resource.data.participants;
+             allow delete: if false;
+
+             match /messages/{messageId} {
+               allow read: if isSignedIn()
+                 && request.auth.uid in get(/databases/$(database)/documents/conversations/$(chatId)).data.participants;
+               allow create: if isSignedIn()
+                 && request.auth.uid in get(/databases/$(database)/documents/conversations/$(chatId)).data.participants
+                 && request.resource.data.senderId == request.auth.uid;
+               allow update: if isSignedIn()
+                 && request.auth.uid in get(/databases/$(database)/documents/conversations/$(chatId)).data.participants;
+               allow delete: if false;
+             }
+           }
+         }
+       }
+
+       COPIA ESTAS REGLAS EN FIREBASE STORAGE -> RULES:
+
+       rules_version = '2';
+       service firebase.storage {
+         match /b/{bucket}/o {
+           match /avatars/{userId}/{allPaths=**} {
+             allow read: if request.auth != null;
+             allow write: if request.auth != null
+               && request.auth.uid == userId
+               && request.resource.size < 5 * 1024 * 1024
+               && request.resource.contentType.matches('image/.*');
+           }
+           match /chat-images/{chatId}/{allPaths=**} {
+             allow read: if request.auth != null;
+             allow write: if request.auth != null
+               && request.resource.size < 8 * 1024 * 1024
+               && request.resource.contentType.matches('image/.*');
+           }
+         }
+       }
+       ========================================================================= -->
+
+  <!-- Contenedor principal Mobile-First (centrado elegante en escritorio) -->
+  <div class="min-h-screen w-full flex items-center justify-center sm:p-4 md:p-6">
+    <div
+      id="app-shell"
+      class="relative w-full h-screen sm:h-[92vh] sm:max-h-[860px] sm:max-w-[430px] bg-white sm:rounded-[34px] sm:shadow-app sm:border sm:border-slate-200/90 flex flex-col overflow-hidden"
+    >
+      <!-- Banner global de aviso / error -->
+      <div
+        id="global-alert"
+        class="hidden z-50 mx-3 mt-3 px-3.5 py-2.5 rounded-2xl text-xs font-medium flex items-start justify-between gap-2 shadow-md border transition-all"
+        role="alert"
+      >
+        <div class="flex items-start gap-2">
+          <i id="global-alert-icon" data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span id="global-alert-text"></span>
+        </div>
+        <button
+          type="button"
+          id="btn-close-alert"
+          aria-label="Cerrar aviso"
+          class="p-0.5 rounded-lg opacity-70 hover:opacity-100 transition"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 1. PANTALLA DE CARGA INICIAL -->
+      <section
+        id="view-loading"
+        class="flex-1 flex flex-col items-center justify-center px-6 text-center bg-gradient-to-b from-slate-50 to-white"
+      >
+        <div class="w-16 h-16 rounded-2xl bg-slatebrand-900 text-pulse-400 flex items-center justify-center shadow-lg mb-4 animate-pulse">
+          <i data-lucide="send" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight text-slate-900">PulseDM</h1>
+        <p id="loading-status-text" class="text-sm text-slate-500 mt-1.5">Conectando con tus mensajes...</p>
+      </section>
+
+      <!-- 2. PANTALLA DE INICIO DE SESIÓN CON GOOGLE -->
+      <section
+        id="view-login"
+        class="hidden flex-1 flex flex-col justify-between px-6 py-7 login-mesh text-white overflow-y-auto custom-scroll relative"
+      >
+        <div class="flex items-center justify-between relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-teal-200 border border-white/15 backdrop-blur-xs">
+            <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            PulseDM • Direct
+          </div>
+          <button
+            type="button"
+            id="btn-open-rules-login"
+            class="text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1 rounded-full hover:bg-white/10 transition"
+          >
+            Reglas Firebase
+          </button>
+        </div>
+
+        <div class="my-auto py-6 animate-fade-up relative z-10">
+          <!-- Composición visual con identidad propia (no genérica) -->
+          <div class="relative w-full max-w-[320px] mx-auto mb-7 h-36 rounded-3xl bg-white/[0.06] border border-white/12 backdrop-blur-md p-4 flex flex-col justify-between shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-xl bg-gradient-to-tr from-teal-400 to-emerald-300 text-slate-950 flex items-center justify-center font-extrabold shadow-md animate-float-slow">
+                  <i data-lucide="zap" class="w-4 h-4"></i>
+                </span>
+                <span class="text-xs font-bold tracking-wide text-white/90">@tu_arroba</span>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-400/20 text-teal-300 border border-teal-300/20">
+                En vivo
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-end gap-2">
+                <div class="px-3 py-1.5 rounded-2xl rounded-bl-xs bg-white/12 border border-white/10 text-[11px] text-slate-100">
+                  ¿Listo para el estreno?
+                </div>
+              </div>
+              <div class="flex items-end justify-end gap-1.5">
+                <div class="px-3 py-1.5 rounded-2xl rounded-br-xs bg-gradient-to-r from-teal-500 to-emerald-500 text-slate-950 font-semibold text-[11px] shadow-md">
+                  Ya estoy dentro ⚡
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h1 class="text-3xl font-extrabold tracking-tight leading-[1.12]">
+            Tu espacio de DMs, <span class="bg-gradient-to-r from-teal-300 via-emerald-200 to-indigo-300 bg-clip-text text-transparent">con carácter propio.</span>
+          </h1>
+          <p class="text-sm text-slate-300/90 mt-3 leading-relaxed">
+            Entra con Google, reclama tu <span class="text-white font-semibold">@usuario</span> único y chatea con texto y fotos sin rodeos.
+          </p>
+        </div>
+
+        <div class="space-y-3 pt-1 relative z-10">
+          <button
+            type="button"
+            id="btn-google-signin"
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-white to-slate-100 text-slate-950 font-bold text-sm flex items-center justify-center gap-3 shadow-[0_12px_30px_-6px_rgba(45,212,191,0.35)] hover:from-teal-50 hover:to-white active:scale-[0.98] transition disabled:opacity-60 disabled:pointer-events-none"
+          >
+            <!-- SVG oficial estilo Google -->
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span id="btn-google-signin-label">Continuar con Google</span>
+          </button>
+
+          <div
+            id="config-reminder-box"
+            class="hidden p-3 rounded-2xl bg-amber-500/15 border border-amber-400/35 text-amber-100 text-[11px] leading-relaxed"
+          >
+            <strong class="font-semibold text-amber-200">Configuración pendiente:</strong>
+            Abre el código y completa <code class="px-1 py-0.5 rounded bg-black/30">FIREBASE_CONFIG</code> con los datos de tu proyecto en Firebase Console.
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PANTALLA DE CONFIGURACIÓN OBLIGATORIA DE PERFIL (PRIMER INICIO) -->
+      <section
+        id="view-setup-profile"
+        class="hidden flex-1 flex flex-col bg-white overflow-y-auto custom-scroll"
+      >
+        <div class="px-6 pt-7 pb-4 border-b border-slate-100">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-pulse-600">Paso 1 de 1</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Completa tu perfil</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            Así te verán tus contactos en PulseDM. Tu @usuario debe ser único.
+          </p>
+        </div>
+
+        <form id="form-setup-profile" class="flex-1 flex flex-col justify-between px-6 py-6 gap-5">
+          <div class="space-y-5 animate-fade-up">
+            <!-- Selector de foto de perfil -->
+            <div class="flex flex-col items-center">
+              <div class="relative group">
+                <img
+                  id="setup-avatar-preview"
+                  src="https://placehold.co/160x160/0f766e/ffffff?text=DM"
+                  alt="Vista previa de foto de perfil"
+                  class="w-24 h-24 rounded-full object-cover border-4 border-pulse-100 shadow-md bg-slate-100"
+                  onerror="this.src='https://placehold.co/160x160/0f766e/ffffff?text=DM'"
+                />
+                <label
+                  for="setup-avatar-input"
+                  class="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-slatebrand-900 text-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-pulse-600 transition"
+                  title="Seleccionar foto desde galería"
+                >
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                </label>
+                <input
+                  id="setup-avatar-input"
+                  type="file"
+                  accept="image/*"
+                  class="hidden"
+                />
+              </div>
+              <button
+                type="button"
+                id="btn-pick-setup-photo"
+                class="mt-2.5 text-xs font-semibold text-pulse-600 hover:text-pulse-700"
+              >
+                Elegir foto de galería (opcional)
+              </button>
+            </div>
+
+            <!-- Nombre para mostrar -->
+            <div>
+              <label for="setup-display-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Nombre para mostrar *
+              </label>
+              <input
+                id="setup-display-name"
+                type="text"
+                required
+                maxlength="50"
+                placeholder="Ej. Valentina Ríos"
+                class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-pulse-500 focus:ring-2 focus:ring-pulse-500/20 transition"
+              />
+            </div>
+
+            <!-- Nombre de usuario único (@usuario) -->
+            <div>
+              <label for="setup-username" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Nombre de usuario único *
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-sm font-bold text-slate-400 select-none">@</span>
+                <input
+                  id="setup-username"
+                  type="text"
+                  required
+                  maxlength="24"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="valentina_r"
+                  class="w-full pl-9 pr-10 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-pulse-500 focus:ring-2 focus:ring-pulse-500/20 transition"
+                />
+                <span id="setup-username-spinner" class="hidden absolute right-3.5 text-slate-400">
+                  <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                </span>
+              </div>
+              <p id="setup-username-feedback" class="mt-1.5 text-xs text-slate-500">
+                Usa entre 3 y 24 caracteres: letras minúsculas, números o guion bajo (_).
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-4 space-y-2.5">
+            <button
+              type="submit"
+              id="btn-save-setup-profile"
+              class="w-full py-3.5 px-4 rounded-2xl bg-pulse-600 hover:bg-pulse-700 active:scale-[0.99] text-white font-semibold text-sm shadow-float flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:pointer-events-none"
+            >
+              <span id="btn-save-setup-text">Crear mi perfil y continuar</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-logout-from-setup"
+              class="w-full py-2.5 text-xs font-medium text-slate-500 hover:text-rose-600 transition"
+            >
+              Cerrar sesión de Google
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. CONTENEDOR PRINCIPAL DE LA APP AUTENTICADA -->
+      <section
+        id="view-main-app"
+        class="hidden flex-1 flex flex-col overflow-hidden bg-white"
+      >
+        <!-- ÁREA DE PESTAÑAS (INICIO / BUSCAR / PERFIL) -->
+        <div id="tabs-container" class="flex-1 flex flex-col overflow-hidden">
+
+          <!-- PESTAÑA 1: INICIO (CONVERSACIONES) -->
+          <div id="tab-home" class="flex-1 flex flex-col overflow-hidden">
+            <header class="glass-header sticky top-0 z-20 px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-slatebrand-900 text-pulse-400 flex items-center justify-center">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">Mensajes</h1>
+                  <p id="home-current-handle" class="text-[11px] font-medium text-slate-500 mt-0.5">@usuario</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                id="btn-jump-to-search"
+                aria-label="Nueva conversación"
+                class="w-10 h-10 rounded-full bg-pulse-50 hover:bg-pulse-100 text-pulse-600 flex items-center justify-center transition active:scale-95"
+              >
+                <i data-lucide="square-pen" class="w-5 h-5"></i>
+              </button>
+            </header>
+
+            <!-- Lista de conversaciones -->
+            <div id="conversations-list" class="flex-1 overflow-y-auto custom-scroll divide-y divide-slate-100/80">
+              <!-- Estado de carga de chats -->
+              <div id="conversations-loading" class="p-6 text-center text-xs text-slate-400">
+                Cargando conversaciones...
+              </div>
+
+              <!-- Estado vacío -->
+              <div id="conversations-empty" class="hidden flex-col items-center justify-center h-full px-8 py-12 text-center">
+                <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+                  <i data-lucide="inbox" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-base font-bold text-slate-800">Aún no tienes chats</h2>
+                <p class="text-xs text-slate-500 mt-1 max-w-[250px]">
+                  Busca a otra persona por su @usuario para iniciar una conversación privada.
+                </p>
+                <button
+                  type="button"
+                  id="btn-empty-go-search"
+                  class="mt-5 px-5 py-2.5 rounded-full bg-pulse-600 hover:bg-pulse-700 text-white text-xs font-semibold shadow-float transition"
+                >
+                  Buscar personas
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA 2: BUSCAR PERSONAS POR @USUARIO -->
+          <div id="tab-search" class="hidden flex-1 flex flex-col overflow-hidden">
+            <header class="glass-header sticky top-0 z-20 px-5 pt-4 pb-3 border-b border-slate-100">
+              <h1 class="text-lg font-extrabold tracking-tight text-slate-900 mb-3">Buscar personas</h1>
+              <div class="relative flex items-center">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+                <input
+                  id="search-username-input"
+                  type="search"
+                  autocomplete="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="Escribe un @usuario (ej. carlos_dev)"
+                  class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-slate-100 focus:bg-white border border-transparent focus:border-pulse-500 focus:ring-2 focus:ring-pulse-500/20 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition"
+                />
+                <button
+                  type="button"
+                  id="btn-clear-search"
+                  aria-label="Limpiar búsqueda"
+                  class="hidden absolute right-2.5 p-1 rounded-full text-slate-400 hover:text-slate-600"
+                >
+                  <i data-lucide="x-circle" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </header>
+
+            <div id="search-results-container" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-2.5">
+              <div id="search-helper" class="py-12 px-6 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mx-auto mb-3">
+                  <i data-lucide="at-sign" class="w-7 h-7"></i>
+                </div>
+                <p class="text-sm font-semibold text-slate-800">Encuentra contactos al instante</p>
+                <p class="text-xs text-slate-500 mt-1">
+                  Escribe el nombre de usuario para ver coincidencias en tiempo real y abrir un chat.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- PESTAÑA 3: PERFIL DEL USUARIO -->
+          <div id="tab-profile" class="hidden flex-1 flex flex-col overflow-y-auto custom-scroll bg-slate-50/60">
+            <header class="glass-header sticky top-0 z-20 px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <h1 class="text-lg font-extrabold tracking-tight text-slate-900">Mi perfil</h1>
+              <button
+                type="button"
+                id="btn-open-rules-profile"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+              >
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-pulse-600"></i>
+                <span>Reglas</span>
+              </button>
+            </header>
+
+            <div class="p-5 space-y-5">
+              <!-- Tarjeta de identidad actual -->
+              <div class="bg-white rounded-3xl p-5 border border-slate-200/75 shadow-sm flex items-center gap-4">
+                <img
+                  id="profile-view-avatar"
+                  src="https://placehold.co/160x160/0f766e/ffffff?text=DM"
+                  alt="Foto de perfil"
+                  class="w-16 h-16 rounded-full object-cover border-2 border-pulse-500/30 bg-slate-100 shrink-0"
+                  onerror="this.src='https://placehold.co/160x160/0f766e/ffffff?text=DM'"
+                />
+                <div class="min-w-0 flex-1">
+                  <h2 id="profile-view-name" class="text-base font-bold text-slate-900 truncate">Cargando...</h2>
+                  <p id="profile-view-username" class="text-xs font-semibold text-pulse-600 truncate">@usuario</p>
+                  <p id="profile-view-email" class="text-[11px] text-slate-400 truncate mt-0.5"></p>
+                </div>
+              </div>
+
+              <!-- Formulario para editar nombre y foto -->
+              <form id="form-edit-profile" class="bg-white rounded-3xl p-5 border border-slate-200/75 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-slate-900">Editar información</h3>
+                  <span class="text-[11px] text-slate-400">El @usuario es fijo</span>
+                </div>
+
+                <div>
+                  <label for="edit-display-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Nombre para mostrar
+                  </label>
+                  <input
+                    id="edit-display-name"
+                    type="text"
+                    required
+                    maxlength="50"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-pulse-500 focus:ring-2 focus:ring-pulse-500/20 transition"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Cambiar foto de perfil
+                  </label>
+                  <div class="flex items-center gap-3">
+                    <img
+                      id="edit-avatar-preview"
+                      src="https://placehold.co/120x120/0f766e/ffffff?text=DM"
+                      alt="Nueva foto de perfil"
+                      class="w-12 h-12 rounded-full object-cover border border-slate-200 bg-slate-100 shrink-0"
+                      onerror="this.src='https://placehold.co/120x120/0f766e/ffffff?text=DM'"
+                    />
+                    <label
+                      for="edit-avatar-input"
+                      class="flex-1 py-2.5 px-3.5 rounded-xl border border-dashed border-slate-300 hover:border-pulse-500 bg-slate-50/70 hover:bg-pulse-50/40 text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 cursor-pointer transition"
+                    >
+                      <i data-lucide="upload" class="w-4 h-4 text-pulse-600"></i>
+                      <span id="edit-avatar-filename">Seleccionar imagen</span>
+                    </label>
+                    <input id="edit-avatar-input" type="file" accept="image/*" class="hidden" />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  id="btn-save-edit-profile"
+                  class="w-full py-3 px-4 rounded-2xl bg-pulse-600 hover:bg-pulse-700 active:scale-[0.99] text-white font-semibold text-sm shadow-float flex items-center justify-center gap-2 transition disabled:opacity-50"
+                >
+                  <span id="btn-save-edit-text">Guardar cambios</span>
+                </button>
+              </form>
+
+              <!-- Cerrar sesión -->
+              <button
+                type="button"
+                id="btn-logout"
+                class="w-full py-3 px-4 rounded-2xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200/80 font-semibold text-sm flex items-center justify-center gap-2 transition"
+              >
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Cerrar sesión</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRA DE NAVEGACIÓN INFERIOR (3 SECCIONES) -->
+        <nav
+          aria-label="Navegación principal"
+          class="bg-white/95 backdrop-blur border-t border-slate-200/80 px-2 py-1.5 flex items-center justify-around shrink-0 z-20"
+        >
+          <button
+            type="button"
+            data-nav="home"
+            class="nav-btn relative flex-1 flex flex-col items-center justify-center py-2 rounded-2xl text-pulse-600 font-semibold transition"
+          >
+            <span class="relative">
+              <i data-lucide="message-square" class="w-5 h-5"></i>
+              <span
+                id="nav-unread-dot"
+                class="hidden absolute -top-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"
+              ></span>
+            </span>
+            <span class="text-[11px] mt-1">Inicio</span>
+          </button>
+
+          <button
+            type="button"
+            data-nav="search"
+            class="nav-btn flex-1 flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 hover:text-slate-700 font-medium transition"
+          >
+            <i data-lucide="search" class="w-5 h-5"></i>
+            <span class="text-[11px] mt-1">Buscar</span>
+          </button>
+
+          <button
+            type="button"
+            data-nav="profile"
+            class="nav-btn flex-1 flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 hover:text-slate-700 font-medium transition"
+          >
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span class="text-[11px] mt-1">Perfil</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- 5. VISTA DE CHAT PRIVADO (SUPERPUESTA SOBRE MAIN APP) -->
+      <section
+        id="view-chat"
+        class="hidden absolute inset-0 z-30 flex flex-col bg-slate-50 animate-fade-up"
+      >
+        <!-- Cabecera del chat -->
+        <header class="glass-header px-3 py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              id="btn-chat-back"
+              aria-label="Volver a conversaciones"
+              class="w-9 h-9 rounded-full hover:bg-slate-100 active:scale-95 flex items-center justify-center text-slate-700 shrink-0 transition"
+            >
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+
+            <button
+              type="button"
+              id="btn-chat-peer-profile"
+              class="flex items-center gap-2.5 min-w-0 text-left group rounded-2xl py-1 pr-2 hover:bg-slate-100/70 transition"
+            >
+              <img
+                id="chat-peer-avatar"
+                src="https://placehold.co/100x100/0f766e/ffffff?text=U"
+                alt="Avatar del contacto"
+                class="w-10 h-10 rounded-full object-cover border border-slate-200 bg-white shrink-0"
+                onerror="this.src='https://placehold.co/100x100/0f766e/ffffff?text=U'"
+              />
+              <div class="min-w-0">
+                <p id="chat-peer-name" class="text-sm font-bold text-slate-900 truncate group-hover:text-pulse-700 transition">
+                  Usuario
+                </p>
+                <p id="chat-peer-username" class="text-[11px] font-medium text-slate-500 truncate">
+                  @usuario
+                </p>
+              </div>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-chat-info"
+            aria-label="Ver perfil del contacto"
+            class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 shrink-0 transition"
+          >
+            <i data-lucide="info" class="w-5 h-5"></i>
+          </button>
+        </header>
+
+        <!-- Lista de mensajes en tiempo real -->
+        <div
+          id="messages-list"
+          class="flex-1 overflow-y-auto custom-scroll px-4 py-4 space-y-3"
+        >
+          <div id="messages-empty" class="hidden h-full flex flex-col items-center justify-center text-center px-6 py-10">
+            <div class="w-12 h-12 rounded-2xl bg-pulse-100 text-pulse-700 flex items-center justify-center mb-2.5">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <p class="text-xs font-semibold text-slate-700">¡Saluda para empezar!</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Envía un mensaje o una foto en tiempo real.</p>
+          </div>
+        </div>
+
+        <!-- Indicador de subida de imagen -->
+        <div
+          id="chat-uploading-bar"
+          class="hidden px-4 py-2 bg-pulse-50 border-t border-pulse-100 text-xs font-medium text-pulse-800 flex items-center gap-2"
+        >
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-pulse-600"></i>
+          <span>Subiendo imagen a Firebase Storage...</span>
+        </div>
+
+        <!-- Barra inferior para escribir mensaje o enviar imagen -->
+        <form
+          id="form-send-message"
+          class="bg-white border-t border-slate-200/80 px-3 py-2.5 flex items-end gap-2 shrink-0"
+        >
+          <label
+            for="chat-image-input"
+            title="Enviar imagen"
+            class="w-10 h-10 rounded-full bg-slate-100 hover:bg-pulse-50 text-slate-600 hover:text-pulse-600 flex items-center justify-center cursor-pointer shrink-0 transition active:scale-95"
+          >
+            <i data-lucide="image-plus" class="w-5 h-5"></i>
+          </label>
+          <input id="chat-image-input" type="file" accept="image/*" class="hidden" />
+
+          <div class="flex-1 bg-slate-100 rounded-2xl px-3.5 py-2 flex items-center">
+            <textarea
+              id="chat-message-input"
+              rows="1"
+              placeholder="Escribe un mensaje..."
+              class="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 resize-none max-h-28 outline-none leading-snug"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            id="btn-send-message"
+            aria-label="Enviar mensaje"
+            class="w-10 h-10 rounded-full bg-pulse-600 hover:bg-pulse-700 active:scale-95 text-white flex items-center justify-center shadow-md shrink-0 transition disabled:opacity-40"
+          >
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- MODAL: PERFIL DE OTRO CONTACTO -->
+      <div
+        id="modal-peer-profile"
+        class="hidden fixed inset-0 z-40 bg-slate-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      >
+        <div class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl animate-fade-up">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-900">Perfil de contacto</h3>
+            <button
+              type="button"
+              id="btn-close-peer-modal"
+              aria-label="Cerrar modal"
+              class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-col items-center text-center py-2">
+            <img
+              id="modal-peer-avatar"
+              src="https://placehold.co/160x160/0f766e/ffffff?text=DM"
+              alt="Foto del contacto"
+              class="w-24 h-24 rounded-full object-cover border-4 border-pulse-100 shadow-sm bg-slate-100"
+              onerror="this.src='https://placehold.co/160x160/0f766e/ffffff?text=DM'"
+            />
+            <h4 id="modal-peer-name" class="text-lg font-extrabold text-slate-900 mt-3">Nombre</h4>
+            <p id="modal-peer-username" class="text-xs font-semibold text-pulse-600">@usuario</p>
+          </div>
+
+          <div class="mt-6">
+            <button
+              type="button"
+              id="btn-modal-start-chat"
+              class="w-full py-3 px-4 rounded-2xl bg-pulse-600 hover:bg-pulse-700 text-white text-sm font-semibold shadow-float flex items-center justify-center gap-2 transition"
+            >
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>Enviar mensaje</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL: VISOR DE IMAGEN EN CHAT -->
+      <div
+        id="modal-image-viewer"
+        class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4"
+      >
+        <button
+          type="button"
+          id="btn-close-image-viewer"
+          aria-label="Cerrar imagen"
+          class="self-end mb-3 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+        <img
+          id="image-viewer-img"
+          src=""
+          alt="Imagen ampliada"
+          class="max-w-full max-h-[78vh] rounded-2xl object-contain shadow-2xl"
+        />
+      </div>
+
+      <!-- MODAL: REGLAS DE FIREBASE (FIRESTORE Y STORAGE) -->
+      <div
+        id="modal-firebase-rules"
+        class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+      >
+        <div class="w-full sm:max-w-lg max-h-[85vh] bg-white rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Reglas de Seguridad — Firebase</h3>
+              <p class="text-[11px] text-slate-500">Copia y pega estas reglas en tu consola de Firebase.</p>
+            </div>
+            <button
+              type="button"
+              id="btn-close-rules-modal"
+              aria-label="Cerrar reglas"
+              class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="p-4 overflow-y-auto custom-scroll space-y-4 text-xs">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-bold text-slate-800">Cloud Firestore Rules</span>
+                <button
+                  type="button"
+                  id="btn-copy-firestore-rules"
+                  class="px-2.5 py-1 rounded-lg bg-pulse-50 hover:bg-pulse-100 text-pulse-700 font-semibold transition"
+                >
+                  Copiar
+                </button>
+              </div>
+              <pre id="code-firestore-rules" class="p-3 rounded-2xl bg-slatebrand-950 text-slate-100 overflow-x-auto text-[11px] leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.usernameLower is string
+        && request.resource.data.usernameLower.size() >= 3;
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if isOwner(userId);
+    }
+
+    match /usernames/{usernameLower} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/usernames/$(usernameLower));
+      allow delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /conversations/{chatId} {
+      allow read: if isSignedIn()
+        && (resource == null || request.auth.uid in resource.data.participants);
+      allow create: if isSignedIn()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.participants.size() == 2;
+      allow update: if isSignedIn()
+        && request.auth.uid in resource.data.participants;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(chatId)).data.participants;
+        allow create: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(chatId)).data.participants
+          && request.resource.data.senderId == request.auth.uid;
+        allow update: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(chatId)).data.participants;
+        allow delete: if false;
+      }
+    }
+  }
+}</pre>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-bold text-slate-800">Firebase Storage Rules</span>
+                <button
+                  type="button"
+                  id="btn-copy-storage-rules"
+                  class="px-2.5 py-1 rounded-lg bg-pulse-50 hover:bg-pulse-100 text-pulse-700 font-semibold transition"
+                >
+                  Copiar
+                </button>
+              </div>
+              <pre id="code-storage-rules" class="p-3 rounded-2xl bg-slatebrand-950 text-slate-100 overflow-x-auto text-[11px] leading-relaxed">rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /avatars/{userId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+    match /chat-images/{chatId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       LÓGICA DE APLICACIÓN CON FIREBASE v11 MODULAR ES MODULES
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      onSnapshot,
+      serverTimestamp,
+      runTransaction,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getStorage,
+      ref,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+    // =========================================================================
+    // [CONFIGURACIÓN DE FIREBASE — REEMPLAZA ESTOS VALORES CON TU PROYECTO]
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCNJ5xOUeDlQhKfuFc4qNYs2QmdkUJTBuw",
+      authDomain: "chat-4154b.firebaseapp.com",
+      projectId: "chat-4154b",
+      storageBucket: "chat-4154b.firebasestorage.app",
+      messagingSenderId: "384844441976",
+      appId: "1:384844441976:web:2eee903bb0261f0c41008d",
+      measurementId: "G-RSB5X6MMRW"
+    };
+    // =========================================================================
+
+    function isFirebaseConfigFilled(cfg) {
+      return (
+        cfg &&
+        typeof cfg.apiKey === "string" &&
+        !cfg.apiKey.includes("TU_API_KEY") &&
+        cfg.apiKey.trim().length > 10 &&
+        cfg.projectId &&
+        !cfg.projectId.includes("TU_PROJECT_ID")
+      );
+    }
+
+    const configReady = isFirebaseConfigFilled(FIREBASE_CONFIG);
+
+    // Referencias del DOM
+    const el = {
+      alert: document.getElementById("global-alert"),
+      alertText: document.getElementById("global-alert-text"),
+      alertIcon: document.getElementById("global-alert-icon"),
+      btnCloseAlert: document.getElementById("btn-close-alert"),
+
+      viewLoading: document.getElementById("view-loading"),
+      loadingStatusText: document.getElementById("loading-status-text"),
+      viewLogin: document.getElementById("view-login"),
+      viewSetupProfile: document.getElementById("view-setup-profile"),
+      viewMainApp: document.getElementById("view-main-app"),
+      viewChat: document.getElementById("view-chat"),
+
+      configReminderBox: document.getElementById("config-reminder-box"),
+      btnGoogleSignin: document.getElementById("btn-google-signin"),
+      btnGoogleSigninLabel: document.getElementById("btn-google-signin-label"),
+
+      // Setup profile
+      formSetupProfile: document.getElementById("form-setup-profile"),
+      setupAvatarPreview: document.getElementById("setup-avatar-preview"),
+      setupAvatarInput: document.getElementById("setup-avatar-input"),
+      btnPickSetupPhoto: document.getElementById("btn-pick-setup-photo"),
+      setupDisplayName: document.getElementById("setup-display-name"),
+      setupUsername: document.getElementById("setup-username"),
+      setupUsernameSpinner: document.getElementById("setup-username-spinner"),
+      setupUsernameFeedback: document.getElementById("setup-username-feedback"),
+      btnSaveSetupProfile: document.getElementById("btn-save-setup-profile"),
+      btnSaveSetupText: document.getElementById("btn-save-setup-text"),
+      btnLogoutFromSetup: document.getElementById("btn-logout-from-setup"),
+
+      // Main tabs & nav
+      navButtons: document.querySelectorAll(".nav-btn"),
+      navUnreadDot: document.getElementById("nav-unread-dot"),
+      tabHome: document.getElementById("tab-home"),
+      tabSearch: document.getElementById("tab-search"),
+      tabProfile: document.getElementById("tab-profile"),
+      homeCurrentHandle: document.getElementById("home-current-handle"),
+      btnJumpToSearch: document.getElementById("btn-jump-to-search"),
+      btnEmptyGoSearch: document.getElementById("btn-empty-go-search"),
+
+      // Conversations
+      conversationsList: document.getElementById("conversations-list"),
+      conversationsLoading: document.getElementById("conversations-loading"),
+      conversationsEmpty: document.getElementById("conversations-empty"),
+
+      // Search
+      searchUsernameInput: document.getElementById("search-username-input"),
+      btnClearSearch: document.getElementById("btn-clear-search"),
+      searchResultsContainer: document.getElementById("search-results-container"),
+      searchHelper: document.getElementById("search-helper"),
+
+      // Profile
+      profileViewAvatar: document.getElementById("profile-view-avatar"),
+      profileViewName: document.getElementById("profile-view-name"),
+      profileViewUsername: document.getElementById("profile-view-username"),
+      profileViewEmail: document.getElementById("profile-view-email"),
+      formEditProfile: document.getElementById("form-edit-profile"),
+      editDisplayName: document.getElementById("edit-display-name"),
+      editAvatarPreview: document.getElementById("edit-avatar-preview"),
+      editAvatarInput: document.getElementById("edit-avatar-input"),
+      editAvatarFilename: document.getElementById("edit-avatar-filename"),
+      btnSaveEditProfile: document.getElementById("btn-save-edit-profile"),
+      btnSaveEditText: document.getElementById("btn-save-edit-text"),
+      btnLogout: document.getElementById("btn-logout"),
+
+      // Chat
+      btnChatBack: document.getElementById("btn-chat-back"),
+      btnChatPeerProfile: document.getElementById("btn-chat-peer-profile"),
+      btnChatInfo: document.getElementById("btn-chat-info"),
+      chatPeerAvatar: document.getElementById("chat-peer-avatar"),
+      chatPeerName: document.getElementById("chat-peer-name"),
+      chatPeerUsername: document.getElementById("chat-peer-username"),
+      messagesList: document.getElementById("messages-list"),
+      messagesEmpty: document.getElementById("messages-empty"),
+      chatUploadingBar: document.getElementById("chat-uploading-bar"),
+      formSendMessage: document.getElementById("form-send-message"),
+      chatImageInput: document.getElementById("chat-image-input"),
+      chatMessageInput: document.getElementById("chat-message-input"),
+      btnSendMessage: document.getElementById("btn-send-message"),
+
+      // Modals
+      modalPeerProfile: document.getElementById("modal-peer-profile"),
+      btnClosePeerModal: document.getElementById("btn-close-peer-modal"),
+      modalPeerAvatar: document.getElementById("modal-peer-avatar"),
+      modalPeerName: document.getElementById("modal-peer-name"),
+      modalPeerUsername: document.getElementById("modal-peer-username"),
+      btnModalStartChat: document.getElementById("btn-modal-start-chat"),
+
+      modalImageViewer: document.getElementById("modal-image-viewer"),
+      btnCloseImageViewer: document.getElementById("btn-close-image-viewer"),
+      imageViewerImg: document.getElementById("image-viewer-img"),
+
+      modalFirebaseRules: document.getElementById("modal-firebase-rules"),
+      btnOpenRulesLogin: document.getElementById("btn-open-rules-login"),
+      btnOpenRulesProfile: document.getElementById("btn-open-rules-profile"),
+      btnCloseRulesModal: document.getElementById("btn-close-rules-modal"),
+      btnCopyFirestoreRules: document.getElementById("btn-copy-firestore-rules"),
+      btnCopyStorageRules: document.getElementById("btn-copy-storage-rules"),
+      codeFirestoreRules: document.getElementById("code-firestore-rules"),
+      codeStorageRules: document.getElementById("code-storage-rules"),
+    };
+
+    // Estado de la aplicación
+    const state = {
+      authUser: null,
+      userProfile: null,
+      activeTab: "home",
+      activeChatId: null,
+      activePeer: null,
+      selectedPeerForModal: null,
+      setupAvatarFile: null,
+      editAvatarFile: null,
+      usernameCheckTimer: null,
+      isUsernameAvailable: false,
+      unsubConversations: null,
+      unsubMessages: null,
+      peerCache: new Map(), // uid -> userProfile
+    };
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let storage = null;
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    // Inicializar iconos
+    function refreshIcons() {
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Mostrar banner de alerta claro
+    function showAlert(message, type = "error") {
+      el.alert.classList.remove(
+        "hidden",
+        "bg-rose-50", "text-rose-800", "border-rose-200",
+        "bg-emerald-50", "text-emerald-800", "border-emerald-200",
+        "bg-amber-50", "text-amber-900", "border-amber-200"
+      );
+
+      if (type === "success") {
+        el.alert.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+        el.alertIcon.setAttribute("data-lucide", "check-circle-2");
+      } else if (type === "warn") {
+        el.alert.classList.add("bg-amber-50", "text-amber-900", "border-amber-200");
+        el.alertIcon.setAttribute("data-lucide", "alert-triangle");
+      } else {
+        el.alert.classList.add("bg-rose-50", "text-rose-800", "border-rose-200");
+        el.alertIcon.setAttribute("data-lucide", "alert-circle");
+      }
+
+      el.alertText.textContent = message;
+      refreshIcons();
+    }
+
+    function hideAlert() {
+      el.alert.classList.add("hidden");
+    }
+
+    el.btnCloseAlert.addEventListener("click", hideAlert);
+
+    // Control de vistas principales
+    function showScreen(screenName) {
+      el.viewLoading.classList.add("hidden");
+      el.viewLogin.classList.add("hidden");
+      el.viewSetupProfile.classList.add("hidden");
+      el.viewMainApp.classList.add("hidden");
+
+      if (screenName === "loading") el.viewLoading.classList.remove("hidden");
+      if (screenName === "login") el.viewLogin.classList.remove("hidden");
+      if (screenName === "setup") el.viewSetupProfile.classList.remove("hidden");
+      if (screenName === "app") el.viewMainApp.classList.remove("hidden");
+
+      refreshIcons();
+    }
+
+    // Cambiar pestaña inferior (Inicio / Buscar / Perfil)
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      el.tabHome.classList.toggle("hidden", tabName !== "home");
+      el.tabSearch.classList.toggle("hidden", tabName !== "search");
+      el.tabProfile.classList.toggle("hidden", tabName !== "profile");
+
+      el.navButtons.forEach((btn) => {
+        const isActive = btn.dataset.nav === tabName;
+        btn.classList.toggle("text-pulse-600", isActive);
+        btn.classList.toggle("font-semibold", isActive);
+        btn.classList.toggle("text-slate-400", !isActive);
+        btn.classList.toggle("font-medium", !isActive);
+      });
+
+      if (tabName === "search") {
+        setTimeout(() => el.searchUsernameInput.focus(), 80);
+      }
+      refreshIcons();
+    }
+
+    el.navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.nav));
+    });
+    el.btnJumpToSearch.addEventListener("click", () => switchTab("search"));
+    el.btnEmptyGoSearch.addEventListener("click", () => switchTab("search"));
+
+    // Normalizar @usuario: minúsculas, letras, números y guion bajo
+    function normalizeUsername(raw) {
+      return String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^@+/, "")
+        .replace(/[^a-z0-9_]/g, "");
+    }
+
+    function isValidUsernameFormat(clean) {
+      return /^[a-z0-9_]{3,24}$/.test(clean);
+    }
+
+    // ID determinístico para chat 1 a 1
+    function getDeterministicChatId(uidA, uidB) {
+      return [uidA, uidB].sort().join("_");
+    }
+
+    // Formatear hora corta de mensaje/conversación
+    function formatTimeShort(ts) {
+      if (!ts) return "";
+      const date = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
+      if (Number.isNaN(date.getTime())) return "";
+
+      const now = new Date();
+      const sameDay =
+        date.getDate() === now.getDate() &&
+        date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear();
+
+      if (sameDay) {
+        return date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+      }
+      return date.toLocaleDateString("es-ES", { day: "2-digit", month: "short" });
+    }
+
+    // =========================================================================
+    // AUTENTICACIÓN CON GOOGLE
+    // =========================================================================
+    async function handleGoogleSignIn() {
+      if (!configReady) {
+        el.configReminderBox.classList.remove("hidden");
+        showAlert(
+          "Debes completar FIREBASE_CONFIG en el código antes de iniciar sesión con Google.",
+          "warn"
+        );
+        return;
+      }
+
+      hideAlert();
+      el.btnGoogleSignin.disabled = true;
+      el.btnGoogleSigninLabel.textContent = "Conectando con Google...";
+
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        console.error("Error de autenticación Google:", err);
+        let msg = "No se pudo completar el inicio de sesión con Google.";
+        if (err.code === "auth/popup-blocked") {
+          msg = "El navegador bloqueó la ventana emergente. Permite popups para este sitio e inténtalo de nuevo.";
+        } else if (err.code === "auth/popup-closed-by-user") {
+          msg = "Cancelaste la ventana de inicio de sesión de Google.";
+        } else if (err.code === "auth/unauthorized-domain") {
+          msg = "Este dominio no está autorizado en Firebase Authentication > Settings > Authorized domains.";
+        } else if (err.message) {
+          msg = err.message;
+        }
+        showAlert(msg, "error");
+      } finally {
+        el.btnGoogleSignin.disabled = false;
+        el.btnGoogleSigninLabel.textContent = "Continuar con Google";
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        cleanupListeners();
+        closeChatScreen();
+        if (auth) {
+          await signOut(auth);
+        }
+        state.authUser = null;
+        state.userProfile = null;
+        showScreen("login");
+      } catch (err) {
+        console.error("Error al cerrar sesión:", err);
+        showAlert("Ocurrió un error al cerrar sesión.", "error");
+      }
+    }
+
+    el.btnGoogleSignin.addEventListener("click", handleGoogleSignIn);
+    el.btnLogout.addEventListener("click", handleSignOut);
+    el.btnLogoutFromSetup.addEventListener("click", handleSignOut);
+
+    function cleanupListeners() {
+      if (typeof state.unsubConversations === "function") {
+        state.unsubConversations();
+        state.unsubConversations = null;
+      }
+      if (typeof state.unsubMessages === "function") {
+        state.unsubMessages();
+        state.unsubMessages = null;
+      }
+    }
+
+    // =========================================================================
+    // CONFIGURACIÓN Y EDICIÓN DE PERFIL + STORAGE
+    // =========================================================================
+    function validateImageFile(file, maxMB = 5) {
+      if (!file) return null;
+      if (!file.type || !file.type.startsWith("image/")) {
+        throw new Error("Solo se permiten archivos de imagen (JPG, PNG, WEBP, etc.).");
+      }
+      const maxBytes = maxMB * 1024 * 1024;
+      if (file.size > maxBytes) {
+        throw new Error(`La imagen supera el tamaño máximo permitido de ${maxMB} MB.`);
+      }
+      return file;
+    }
+
+    async function uploadAvatarFile(uid, file) {
+      const safeName = (file.name || "avatar.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const storageRef = ref(storage, `avatars/${uid}/${Date.now()}_${safeName}`);
+      const snap = await uploadBytes(storageRef, file, { contentType: file.type });
+      return await getDownloadURL(snap.ref);
+    }
+
+    // Validación en tiempo real de disponibilidad de @username
+    async function checkUsernameAvailability(rawVal) {
+      const clean = normalizeUsername(rawVal);
+      el.setupUsername.value = clean;
+      state.isUsernameAvailable = false;
+
+      if (!clean) {
+        el.setupUsernameSpinner.classList.add("hidden");
+        el.setupUsernameFeedback.className = "mt-1.5 text-xs text-slate-500";
+        el.setupUsernameFeedback.textContent =
+          "Usa entre 3 y 24 caracteres: letras minúsculas, números o guion bajo (_).";
+        return;
+      }
+
+      if (!isValidUsernameFormat(clean)) {
+        el.setupUsernameSpinner.classList.add("hidden");
+        el.setupUsernameFeedback.className = "mt-1.5 text-xs font-medium text-rose-600";
+        el.setupUsernameFeedback.textContent =
+          "Formato no válido: mínimo 3 caracteres (solo a-z, 0-9 y _).";
+        return;
+      }
+
+      el.setupUsernameSpinner.classList.remove("hidden");
+      el.setupUsernameFeedback.className = "mt-1.5 text-xs text-slate-500";
+      el.setupUsernameFeedback.textContent = `Verificando disponibilidad de @${clean}...`;
+
+      try {
+        const usernameRef = doc(db, "usernames", clean);
+        const snap = await getDoc(usernameRef);
+
+        // Ignorar si el usuario cambió el texto mientras consultaba
+        if (normalizeUsername(el.setupUsername.value) !== clean) return;
+
+        el.setupUsernameSpinner.classList.add("hidden");
+        if (!snap.exists()) {
+          state.isUsernameAvailable = true;
+          el.setupUsernameFeedback.className = "mt-1.5 text-xs font-semibold text-emerald-600";
+          el.setupUsernameFeedback.textContent = `@${clean} está disponible.`;
+        } else {
+          state.isUsernameAvailable = false;
+          el.setupUsernameFeedback.className = "mt-1.5 text-xs font-semibold text-rose-600";
+          el.setupUsernameFeedback.textContent = `@${clean} ya está en uso. Prueba con otro.`;
+        }
+      } catch (err) {
+        console.error("Error comprobando username:", err);
+        el.setupUsernameSpinner.classList.add("hidden");
+        el.setupUsernameFeedback.className = "mt-1.5 text-xs text-amber-600";
+        el.setupUsernameFeedback.textContent = "No se pudo verificar ahora; se validará al guardar.";
+      }
+    }
+
+    el.setupUsername.addEventListener("input", () => {
+      clearTimeout(state.usernameCheckTimer);
+      state.usernameCheckTimer = setTimeout(() => {
+        checkUsernameAvailability(el.setupUsername.value);
+      }, 320);
+    });
+
+    el.btnPickSetupPhoto.addEventListener("click", () => el.setupAvatarInput.click());
+
+    el.setupAvatarInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        validateImageFile(file, 5);
+        state.setupAvatarFile = file;
+        el.setupAvatarPreview.src = URL.createObjectURL(file);
+        hideAlert();
+      } catch (err) {
+        state.setupAvatarFile = null;
+        el.setupAvatarInput.value = "";
+        showAlert(err.message, "error");
+      }
+    });
+
+    // Guardar perfil inicial con transacción atómica para evitar duplicados de @usuario
+    el.formSetupProfile.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      if (!state.authUser) {
+        showAlert("Tu sesión ha expirado. Inicia sesión de nuevo.", "error");
+        showScreen("login");
+        return;
+      }
+
+      const displayName = el.setupDisplayName.value.trim();
+      const usernameLower = normalizeUsername(el.setupUsername.value);
+
+      if (!displayName) {
+        showAlert("Ingresa tu nombre para mostrar.", "error");
+        return;
+      }
+      if (!isValidUsernameFormat(usernameLower)) {
+        showAlert("El @usuario debe tener entre 3 y 24 caracteres válidos (a-z, 0-9, _).", "error");
+        return;
+      }
+
+      el.btnSaveSetupProfile.disabled = true;
+      el.btnSaveSetupText.textContent = "Guardando perfil...";
+
+      try {
+        let photoURL = state.authUser.photoURL || "";
+        if (state.setupAvatarFile) {
+          photoURL = await uploadAvatarFile(state.authUser.uid, state.setupAvatarFile);
+        }
+
+        const uid = state.authUser.uid;
+        const userDocRef = doc(db, "users", uid);
+        const usernameDocRef = doc(db, "usernames", usernameLower);
+
+        await runTransaction(db, async (tx) => {
+          const existingUsername = await tx.get(usernameDocRef);
+          if (existingUsername.exists()) {
+            throw new Error("USERNAME_TAKEN");
+          }
+
+          tx.set(usernameDocRef, {
+            uid,
+            username: usernameLower,
+            createdAt: serverTimestamp(),
+          });
+
+          tx.set(userDocRef, {
+            uid,
+            displayName,
+            username: usernameLower,
+            usernameLower,
+            photoURL,
+            email: state.authUser.email || "",
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        });
+
+        const savedSnap = await getDoc(userDocRef);
+        state.userProfile = savedSnap.data();
+        hydrateUserUI(state.userProfile);
+        startMainAppListeners(uid);
+        showScreen("app");
+        switchTab("home");
+        showAlert(`¡Bienvenido, ${displayName}! Tu usuario es @${usernameLower}.`, "success");
+      } catch (err) {
+        console.error("Error al crear perfil:", err);
+        if (err.message === "USERNAME_TAKEN") {
+          state.isUsernameAvailable = false;
+          el.setupUsernameFeedback.className = "mt-1.5 text-xs font-semibold text-rose-600";
+          el.setupUsernameFeedback.textContent = `@${usernameLower} acaba de ser tomado. Elige otro.`;
+          showAlert(`El nombre de usuario @${usernameLower} ya está en uso.`, "error");
+        } else {
+          showAlert(err.message || "No se pudo guardar el perfil. Revisa tu conexión o reglas de Firebase.", "error");
+        }
+      } finally {
+        el.btnSaveSetupProfile.disabled = false;
+        el.btnSaveSetupText.textContent = "Crear mi perfil y continuar";
+      }
+    });
+
+    // Rellenar datos en la pestaña Perfil y cabecera
+    function hydrateUserUI(profile) {
+      if (!profile) return;
+      const fallbackAvatar = `https://placehold.co/160x160/0f766e/ffffff?text=${encodeURIComponent(
+        (profile.displayName || "U").slice(0, 2).toUpperCase()
+      )}`;
+      const avatarUrl = profile.photoURL || fallbackAvatar;
+
+      el.homeCurrentHandle.textContent = `@${profile.username}`;
+      el.profileViewAvatar.src = avatarUrl;
+      el.profileViewName.textContent = profile.displayName;
+      el.profileViewUsername.textContent = `@${profile.username}`;
+      el.profileViewEmail.textContent = profile.email || "";
+
+      el.editDisplayName.value = profile.displayName;
+      el.editAvatarPreview.src = avatarUrl;
+      el.editAvatarFilename.textContent = "Seleccionar nueva imagen";
+      state.editAvatarFile = null;
+    }
+
+    el.editAvatarInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        validateImageFile(file, 5);
+        state.editAvatarFile = file;
+        el.editAvatarPreview.src = URL.createObjectURL(file);
+        el.editAvatarFilename.textContent = file.name;
+        hideAlert();
+      } catch (err) {
+        state.editAvatarFile = null;
+        el.editAvatarInput.value = "";
+        showAlert(err.message, "error");
+      }
+    });
+
+    // Guardar cambios del perfil (nombre y/o foto)
+    el.formEditProfile.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert();
+
+      if (!state.authUser || !state.userProfile) return;
+
+      const newName = el.editDisplayName.value.trim();
+      if (!newName) {
+        showAlert("El nombre para mostrar no puede estar vacío.", "error");
+        return;
+      }
+
+      el.btnSaveEditProfile.disabled = true;
+      el.btnSaveEditText.textContent = "Guardando...";
+
+      try {
+        let newPhotoURL = state.userProfile.photoURL || "";
+        if (state.editAvatarFile) {
+          newPhotoURL = await uploadAvatarFile(state.authUser.uid, state.editAvatarFile);
+        }
+
+        const userRef = doc(db, "users", state.authUser.uid);
+        await updateDoc(userRef, {
+          displayName: newName,
+          photoURL: newPhotoURL,
+          updatedAt: serverTimestamp(),
+        });
+
+        state.userProfile = {
+          ...state.userProfile,
+          displayName: newName,
+          photoURL: newPhotoURL,
+        };
+        state.peerCache.set(state.authUser.uid, state.userProfile);
+        hydrateUserUI(state.userProfile);
+        showAlert("Perfil actualizado correctamente.", "success");
+      } catch (err) {
+        console.error("Error actualizando perfil:", err);
+        showAlert(err.message || "No se pudo actualizar el perfil.", "error");
+      } finally {
+        el.btnSaveEditProfile.disabled = false;
+        el.btnSaveEditText.textContent = "Guardar cambios";
+      }
+    });
+
+    // =========================================================================
+    // INICIO (LISTA DE CONVERSACIONES EN TIEMPO REAL)
+    // =========================================================================
+    async function fetchUserProfileCached(uid) {
+      if (state.peerCache.has(uid)) {
+        return state.peerCache.get(uid);
+      }
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (snap.exists()) {
+          const data = snap.data();
+          state.peerCache.set(uid, data);
+          return data;
+        }
+      } catch (err) {
+        console.warn("No se pudo cargar perfil de contacto:", uid, err);
+      }
+      return {
+        uid,
+        displayName: "Usuario de PulseDM",
+        username: "usuario",
+        photoURL: "",
+      };
+    }
+
+    function startMainAppListeners(currentUid) {
+      cleanupListeners();
+
+      const convQuery = query(
+        collection(db, "conversations"),
+        where("participants", "array-contains", currentUid)
+      );
+
+      state.unsubConversations = onSnapshot(
+        convQuery,
+        async (snapshot) => {
+          el.conversationsLoading.classList.add("hidden");
+
+          const docs = [];
+          snapshot.forEach((d) => {
+            docs.push({ id: d.id, ...d.data() });
+          });
+
+          // Ordenar en memoria por lastMessageAt descendente
+          docs.sort((a, b) => {
+            const ta = a.lastMessageAt?.toMillis ? a.lastMessageAt.toMillis() : 0;
+            const tb = b.lastMessageAt?.toMillis ? b.lastMessageAt.toMillis() : 0;
+            return tb - ta;
+          });
+
+          await renderConversationsList(docs, currentUid);
+        },
+        (err) => {
+          console.error("Error escuchando conversaciones:", err);
+          el.conversationsLoading.classList.add("hidden");
+          showAlert("Error al sincronizar tus conversaciones en tiempo real.", "error");
+        }
+      );
+    }
+
+    async function renderConversationsList(conversations, currentUid) {
+      // Limpiar filas anteriores excepto loading y empty
+      Array.from(el.conversationsList.children).forEach((child) => {
+        if (child.id !== "conversations-loading" && child.id !== "conversations-empty") {
+          child.remove();
+        }
+      });
+
+      if (conversations.length === 0) {
+        el.conversationsEmpty.classList.remove("hidden");
+        el.conversationsEmpty.classList.add("flex");
+        el.navUnreadDot.classList.add("hidden");
+        return;
+      }
+
+      el.conversationsEmpty.classList.add("hidden");
+      el.conversationsEmpty.classList.remove("flex");
+
+      let totalUnread = 0;
+
+      for (const conv of conversations) {
+        const otherUid = (conv.participants || []).find((id) => id !== currentUid);
+        if (!otherUid) continue;
+
+        const peer = await fetchUserProfileCached(otherUid);
+        const unreadForMe = Number(conv.unreadCount?.[currentUid] || 0);
+        if (unreadForMe > 0) totalUnread += unreadForMe;
+
+        const row = document.createElement("div");
+        row.className =
+          "px-4 py-3 flex items-center gap-3 hover:bg-slate-50/90 active:bg-slate-100 transition cursor-pointer";
+
+        const avatarUrl =
+          peer.photoURL ||
+          `https://placehold.co/120x120/0f766e/ffffff?text=${encodeURIComponent(
+            (peer.displayName || "U").slice(0, 2).toUpperCase()
+          )}`;
+
+        const previewText = conv.lastMessageText
+          ? conv.lastMessageText
+          : conv.lastMessageType === "image"
+          ? "📷 Foto enviada"
+          : "Inicia la conversación";
+
+        const timeLabel = formatTimeShort(conv.lastMessageAt);
+
+        row.innerHTML = `
+          <button
+            type="button"
+            class="peer-avatar-trigger relative shrink-0 rounded-full focus:outline-none group"
+            title="Ver perfil de ${escapeHtml(peer.displayName)}"
+          >
+            <img
+              src="${escapeAttr(avatarUrl)}"
+              alt="${escapeAttr(peer.displayName)}"
+              class="w-13 h-13 w-12 h-12 rounded-full object-cover border border-slate-200 bg-slate-100 group-hover:ring-2 group-hover:ring-pulse-400 transition"
+              onerror="this.src='https://placehold.co/120x120/0f766e/ffffff?text=U'"
+            />
+          </button>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="min-w-0 flex items-center gap-1.5">
+                <span class="text-sm ${unreadForMe > 0 ? "font-extrabold text-slate-900" : "font-bold text-slate-800"} truncate">
+                  ${escapeHtml(peer.displayName)}
+                </span>
+                <span class="text-[11px] text-slate-400 truncate">@${escapeHtml(peer.username)}</span>
+              </div>
+              <span class="text-[11px] shrink-0 ${unreadForMe > 0 ? "font-bold text-pulse-600" : "text-slate-400"}">
+                ${escapeHtml(timeLabel)}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mt-0.5">
+              <p class="text-xs truncate ${unreadForMe > 0 ? "font-semibold text-slate-900" : "text-slate-500"}">
+                ${escapeHtml(previewText)}
+              </p>
+              ${
+                unreadForMe > 0
+                  ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-pulse-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${unreadForMe}</span>`
+                  : ""
+              }
+            </div>
+          </div>
+        `;
+
+        // Abrir perfil del contacto al tocar su foto
+        row.querySelector(".peer-avatar-trigger").addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          openPeerProfileModal(peer);
+        });
+
+        // Abrir chat privado al tocar la fila
+        row.addEventListener("click", () => {
+          openChatWithPeer(peer, conv.id);
+        });
+
+        el.conversationsList.appendChild(row);
+      }
+
+      el.navUnreadDot.classList.toggle("hidden", totalUnread <= 0);
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // BUSCAR PERSONAS POR @USUARIO
+    // =========================================================================
+    let searchDebounce = null;
+
+    el.searchUsernameInput.addEventListener("input", () => {
+      const raw = el.searchUsernameInput.value;
+      el.btnClearSearch.classList.toggle("hidden", raw.length === 0);
+
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        runUserSearch(raw);
+      }, 250);
+    });
+
+    el.btnClearSearch.addEventListener("click", () => {
+      el.searchUsernameInput.value = "";
+      el.btnClearSearch.classList.add("hidden");
+      renderSearchResults([]);
+      el.searchHelper.classList.remove("hidden");
+      el.searchUsernameInput.focus();
+    });
+
+    async function runUserSearch(rawQuery) {
+      const clean = normalizeUsername(rawQuery);
+      if (!clean) {
+        renderSearchResults([]);
+        el.searchHelper.classList.remove("hidden");
+        return;
+      }
+
+      el.searchHelper.classList.add("hidden");
+      el.searchResultsContainer.innerHTML = `
+        <div class="py-8 text-center text-xs text-slate-400">
+          Buscando @${escapeHtml(clean)}...
+        </div>
+      `;
+
+      try {
+        // Consulta simple por prefijo en usernameLower sin índices compuestos
+        const qUsers = query(
+          collection(db, "users"),
+          where("usernameLower", ">=", clean),
+          where("usernameLower", "<=", clean + "\uf8ff")
+        );
+
+        const snap = await getDocs(qUsers);
+        const seenUids = new Set();
+        const matches = [];
+
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          const uid = data.uid || docSnap.id;
+          if (!uid || uid === state.authUser?.uid) return;
+          if (seenUids.has(uid)) return; // Evitar duplicados
+          seenUids.add(uid);
+          state.peerCache.set(uid, { ...data, uid });
+          matches.push({ ...data, uid });
+        });
+
+        renderSearchResults(matches, clean);
+      } catch (err) {
+        console.error("Error buscando usuarios:", err);
+        el.searchResultsContainer.innerHTML = `
+          <div class="py-8 px-4 text-center text-xs text-rose-600">
+            No se pudo realizar la búsqueda. Revisa tu conexión o permisos de lectura en Firestore.
+          </div>
+        `;
+      }
+    }
+
+    function renderSearchResults(users, queryTerm = "") {
+      el.searchResultsContainer.innerHTML = "";
+
+      if (!queryTerm) {
+        el.searchResultsContainer.appendChild(el.searchHelper);
+        refreshIcons();
+        return;
+      }
+
+      if (users.length === 0) {
+        el.searchResultsContainer.innerHTML = `
+          <div class="py-12 px-6 text-center">
+            <p class="text-sm font-semibold text-slate-700">Sin resultados para "@${escapeHtml(queryTerm)}"</p>
+            <p class="text-xs text-slate-400 mt-1">Comprueba que el nombre de usuario esté bien escrito.</p>
+          </div>
+        `;
+        return;
+      }
+
+      users.forEach((peer) => {
+        const card = document.createElement("div");
+        card.className =
+          "p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3";
+
+        const avatarUrl =
+          peer.photoURL ||
+          `https://placehold.co/120x120/0f766e/ffffff?text=${encodeURIComponent(
+            (peer.displayName || "U").slice(0, 2).toUpperCase()
+          )}`;
+
+        card.innerHTML = `
+          <button
+            type="button"
+            class="peer-info-btn flex items-center gap-3 min-w-0 text-left flex-1 group"
+          >
+            <img
+              src="${escapeAttr(avatarUrl)}"
+              alt="${escapeAttr(peer.displayName)}"
+              class="w-11 h-11 rounded-full object-cover border border-slate-200 bg-slate-100 shrink-0"
+              onerror="this.src='https://placehold.co/120x120/0f766e/ffffff?text=U'"
+            />
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900 truncate group-hover:text-pulse-700 transition">
+                ${escapeHtml(peer.displayName)}
+              </p>
+              <p class="text-xs font-medium text-pulse-600 truncate">@${escapeHtml(peer.username)}</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            class="start-chat-btn px-3.5 py-2 rounded-xl bg-pulse-600 hover:bg-pulse-700 active:scale-95 text-white text-xs font-semibold shrink-0 transition"
+          >
+            Chatear
+          </button>
+        `;
+
+        card.querySelector(".peer-info-btn").addEventListener("click", () => {
+          openPeerProfileModal(peer);
+        });
+
+        card.querySelector(".start-chat-btn").addEventListener("click", () => {
+          openChatWithPeer(peer);
+        });
+
+        el.searchResultsContainer.appendChild(card);
+      });
+
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // MODAL DE PERFIL DE OTRO USUARIO
+    // =========================================================================
+    function openPeerProfileModal(peer) {
+      state.selectedPeerForModal = peer;
+      const avatarUrl =
+        peer.photoURL ||
+        `https://placehold.co/160x160/0f766e/ffffff?text=${encodeURIComponent(
+          (peer.displayName || "U").slice(0, 2).toUpperCase()
+        )}`;
+
+      el.modalPeerAvatar.src = avatarUrl;
+      el.modalPeerName.textContent = peer.displayName || "Usuario";
+      el.modalPeerUsername.textContent = `@${peer.username || "usuario"}`;
+      el.modalPeerProfile.classList.remove("hidden");
+      refreshIcons();
+    }
+
+    function closePeerProfileModal() {
+      el.modalPeerProfile.classList.add("hidden");
+      state.selectedPeerForModal = null;
+    }
+
+    el.btnClosePeerModal.addEventListener("click", closePeerProfileModal);
+    el.modalPeerProfile.addEventListener("click", (e) => {
+      if (e.target === el.modalPeerProfile) closePeerProfileModal();
+    });
+
+    el.btnModalStartChat.addEventListener("click", () => {
+      const peer = state.selectedPeerForModal;
+      closePeerProfileModal();
+      if (peer) {
+        openChatWithPeer(peer);
+      }
+    });
+
+    // =========================================================================
+    // CHAT PRIVADO EN TIEMPO REAL + ENVÍO DE TEXTO E IMÁGENES
+    // =========================================================================
+    async function openChatWithPeer(peer, knownChatId = null) {
+      if (!state.authUser || !peer?.uid) return;
+      hideAlert();
+
+      const myUid = state.authUser.uid;
+      const chatId = knownChatId || getDeterministicChatId(myUid, peer.uid);
+
+      state.activeChatId = chatId;
+      state.activePeer = peer;
+
+      const avatarUrl =
+        peer.photoURL ||
+        `https://placehold.co/120x120/0f766e/ffffff?text=${encodeURIComponent(
+          (peer.displayName || "U").slice(0, 2).toUpperCase()
+        )}`;
+
+      el.chatPeerAvatar.src = avatarUrl;
+      el.chatPeerName.textContent = peer.displayName || "Usuario";
+      el.chatPeerUsername.textContent = `@${peer.username || "usuario"}`;
+
+      el.viewChat.classList.remove("hidden");
+      refreshIcons();
+
+      try {
+        // Asegurar que exista el documento de conversación 1:1
+        const chatRef = doc(db, "conversations", chatId);
+        const chatSnap = await getDoc(chatRef);
+        if (!chatSnap.exists()) {
+          await setDoc(chatRef, {
+            participants: [myUid, peer.uid].sort(),
+            lastMessageText: "",
+            lastMessageType: "text",
+            lastMessageAt: serverTimestamp(),
+            lastSenderId: "",
+            unreadCount: {
+              [myUid]: 0,
+              [peer.uid]: 0,
+            },
+            createdAt: serverTimestamp(),
+          });
+        } else {
+          // Reiniciar contador de no leídos para el usuario actual
+          await updateDoc(chatRef, {
+            [`unreadCount.${myUid}`]: 0,
+          });
+        }
+      } catch (err) {
+        console.error("Error preparando conversación:", err);
+        showAlert("No se pudo abrir la conversación. Verifica las reglas de Firestore.", "error");
+      }
+
+      subscribeToMessages(chatId, myUid);
+    }
+
+    function closeChatScreen() {
+      if (typeof state.unsubMessages === "function") {
+        state.unsubMessages();
+        state.unsubMessages = null;
+      }
+      state.activeChatId = null;
+      state.activePeer = null;
+      el.viewChat.classList.add("hidden");
+    }
+
+    el.btnChatBack.addEventListener("click", closeChatScreen);
+    el.btnChatPeerProfile.addEventListener("click", () => {
+      if (state.activePeer) openPeerProfileModal(state.activePeer);
+    });
+    el.btnChatInfo.addEventListener("click", () => {
+      if (state.activePeer) openPeerProfileModal(state.activePeer);
+    });
+
+    function subscribeToMessages(chatId, myUid) {
+      if (typeof state.unsubMessages === "function") {
+        state.unsubMessages();
+      }
+
+      const messagesRef = collection(db, "conversations", chatId, "messages");
+
+      state.unsubMessages = onSnapshot(
+        messagesRef,
+        async (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            items.push({ id: docSnap.id, ...docSnap.data() });
+          });
+
+          // Ordenar por fecha de creación ascendente en memoria
+          items.sort((a, b) => {
+            const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.now();
+            const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.now();
+            return ta - tb;
+          });
+
+          renderMessages(items, myUid);
+
+          // Marcar como leídos los mensajes recibidos que aún no estén leídos
+          const unreadIncoming = items.filter((m) => m.senderId !== myUid && !m.read);
+          if (unreadIncoming.length > 0) {
+            try {
+              await updateDoc(doc(db, "conversations", chatId), {
+                [`unreadCount.${myUid}`]: 0,
+              });
+              for (const msg of unreadIncoming) {
+                await updateDoc(doc(db, "conversations", chatId, "messages", msg.id), {
+                  read: true,
+                  readAt: serverTimestamp(),
+                });
+              }
+            } catch (err) {
+              console.warn("No se pudo actualizar estado de lectura:", err);
+            }
+          }
+        },
+        (err) => {
+          console.error("Error escuchando mensajes:", err);
+          showAlert("Error al recibir mensajes en tiempo real.", "error");
+        }
+      );
+    }
+
+    function renderMessages(messages, myUid) {
+      Array.from(el.messagesList.children).forEach((child) => {
+        if (child.id !== "messages-empty") child.remove();
+      });
+
+      if (messages.length === 0) {
+        el.messagesEmpty.classList.remove("hidden");
+        return;
+      }
+      el.messagesEmpty.classList.add("hidden");
+
+      messages.forEach((msg) => {
+        const isMine = msg.senderId === myUid;
+        const wrapper = document.createElement("div");
+        wrapper.className = `flex flex-col ${isMine ? "items-end" : "items-start"} animate-fade-up`;
+
+        const bubbleClass = isMine
+          ? "bg-pulse-600 text-white rounded-2xl rounded-br-sm shadow-xs"
+          : "bg-white text-slate-800 border border-slate-200/80 rounded-2xl rounded-bl-sm shadow-2xs";
+
+        let contentHtml = "";
+        if (msg.type === "image" && msg.imageUrl) {
+          contentHtml = `
+            <img
+              src="${escapeAttr(msg.imageUrl)}"
+              alt="Imagen enviada"
+              class="chat-photo max-w-[220px] max-h-64 rounded-xl object-cover cursor-pointer hover:opacity-95 transition"
+              onerror="this.src='https://placehold.co/240x180/e2e8f0/475569?text=Imagen+no+disponible'"
+            />
+            ${msg.text ? `<p class="mt-1.5 text-sm leading-snug break-words">${escapeHtml(msg.text)}</p>` : ""}
+          `;
+        } else {
+          contentHtml = `<p class="text-sm leading-snug whitespace-pre-wrap break-words">${escapeHtml(msg.text || "")}</p>`;
+        }
+
+        const timeText = formatTimeShort(msg.createdAt) || "Enviando...";
+        const statusIcon = isMine
+          ? msg.read
+            ? `<span class="text-[10px] font-semibold text-pulse-700">Leído</span>`
+            : `<span class="text-[10px] text-slate-400">Enviado</span>`
+          : "";
+
+        wrapper.innerHTML = `
+          <div class="max-w-[78%] px-3.5 py-2.5 ${bubbleClass}">
+            ${contentHtml}
+          </div>
+          <div class="flex items-center gap-1.5 mt-1 px-1">
+            <span class="text-[10px] text-slate-400">${escapeHtml(timeText)}</span>
+            ${statusIcon}
+          </div>
+        `;
+
+        const imgEl = wrapper.querySelector(".chat-photo");
+        if (imgEl && msg.imageUrl) {
+          imgEl.addEventListener("click", () => {
+            el.imageViewerImg.src = msg.imageUrl;
+            el.modalImageViewer.classList.remove("hidden");
+            refreshIcons();
+          });
+        }
+
+        el.messagesList.appendChild(wrapper);
+      });
+
+      el.messagesList.scrollTop = el.messagesList.scrollHeight;
+    }
+
+    // Auto-ajustar altura del textarea del chat
+    el.chatMessageInput.addEventListener("input", () => {
+      el.chatMessageInput.style.height = "auto";
+      el.chatMessageInput.style.height = Math.min(el.chatMessageInput.scrollHeight, 112) + "px";
+    });
+
+    // Enviar con Enter (sin Shift)
+    el.chatMessageInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        el.formSendMessage.requestSubmit();
+      }
+    });
+
+    // Enviar mensaje de texto
+    el.formSendMessage.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.authUser || !state.activeChatId || !state.activePeer) return;
+
+      const text = el.chatMessageInput.value.trim();
+      if (!text) return;
+
+      el.chatMessageInput.value = "";
+      el.chatMessageInput.style.height = "auto";
+
+      await dispatchMessage({
+        type: "text",
+        text,
+        imageUrl: "",
+        previewLabel: text,
+      });
+    });
+
+    // Enviar imagen desde galería a Firebase Storage
+    el.chatImageInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file || !state.authUser || !state.activeChatId || !state.activePeer) return;
+
+      try {
+        validateImageFile(file, 8);
+      } catch (err) {
+        showAlert(err.message, "error");
+        return;
+      }
+
+      el.chatUploadingBar.classList.remove("hidden");
+      refreshIcons();
+
+      try {
+        const safeName = (file.name || "foto.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
+        const imgRef = ref(storage, `chat-images/${state.activeChatId}/${Date.now()}_${safeName}`);
+        const snap = await uploadBytes(imgRef, file, { contentType: file.type });
+        const downloadURL = await getDownloadURL(snap.ref);
+
+        await dispatchMessage({
+          type: "image",
+          text: "",
+          imageUrl: downloadURL,
+          previewLabel: "📷 Foto enviada",
+        });
+      } catch (err) {
+        console.error("Error subiendo imagen de chat:", err);
+        showAlert(err.message || "No se pudo subir la imagen a Storage.", "error");
+      } finally {
+        el.chatUploadingBar.classList.add("hidden");
+      }
+    });
+
+    async function dispatchMessage({ type, text, imageUrl, previewLabel }) {
+      const myUid = state.authUser.uid;
+      const peerUid = state.activePeer.uid;
+      const chatId = state.activeChatId;
+
+      try {
+        const msgCollection = collection(db, "conversations", chatId, "messages");
+        const newMsgRef = doc(msgCollection);
+
+        await setDoc(newMsgRef, {
+          senderId: myUid,
+          type,
+          text: text || "",
+          imageUrl: imageUrl || "",
+          read: false,
+          createdAt: serverTimestamp(),
+        });
+
+        await updateDoc(doc(db, "conversations", chatId), {
+          lastMessageText: previewLabel,
+          lastMessageType: type,
+          lastMessageAt: serverTimestamp(),
+          lastSenderId: myUid,
+          [`unreadCount.${peerUid}`]: increment(1),
+        });
+      } catch (err) {
+        console.error("Error enviando mensaje:", err);
+        showAlert("No se pudo enviar el mensaje. Inténtalo de nuevo.", "error");
+      }
+    }
+
+    // Cerrar visor de imagen
+    el.btnCloseImageViewer.addEventListener("click", () => {
+      el.modalImageViewer.classList.add("hidden");
+      el.imageViewerImg.src = "";
+    });
+    el.modalImageViewer.addEventListener("click", (e) => {
+      if (e.target === el.modalImageViewer) {
+        el.modalImageViewer.classList.add("hidden");
+        el.imageViewerImg.src = "";
+      }
+    });
+
+    // =========================================================================
+    // MODAL DE REGLAS DE FIREBASE Y COPIADO AL PORTAPAPELES
+    // =========================================================================
+    function openRulesModal() {
+      el.modalFirebaseRules.classList.remove("hidden");
+      refreshIcons();
+    }
+    function closeRulesModal() {
+      el.modalFirebaseRules.classList.add("hidden");
+    }
+
+    el.btnOpenRulesLogin.addEventListener("click", openRulesModal);
+    el.btnOpenRulesProfile.addEventListener("click", openRulesModal);
+    el.btnCloseRulesModal.addEventListener("click", closeRulesModal);
+    el.modalFirebaseRules.addEventListener("click", (e) => {
+      if (e.target === el.modalFirebaseRules) closeRulesModal();
+    });
+
+    function copyTextFallback(text, successMsg) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "absolute";
+      temp.style.left = "-9999px";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showAlert(successMsg, "success");
+      } catch (_) {
+        showAlert("No se pudo copiar automáticamente.", "warn");
+      }
+      document.body.removeChild(temp);
+    }
+
+    el.btnCopyFirestoreRules.addEventListener("click", () => {
+      copyTextFallback(el.codeFirestoreRules.textContent, "Reglas de Cloud Firestore copiadas.");
+    });
+    el.btnCopyStorageRules.addEventListener("click", () => {
+      copyTextFallback(el.codeStorageRules.textContent, "Reglas de Firebase Storage copiadas.");
+    });
+
+    // Utilidades de escape HTML
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // =========================================================================
+    // ARRANQUE Y OBSERVADOR DE SESIÓN PERSISTENTE
+    // =========================================================================
+    function initApp() {
+      refreshIcons();
+
+      if (!configReady) {
+        el.configReminderBox.classList.remove("hidden");
+        el.loadingStatusText.textContent = "Configura FIREBASE_CONFIG para conectar con tu proyecto.";
+        showScreen("login");
+        showAlert(
+          "Falta configurar FIREBASE_CONFIG en el código. Reemplaza los valores de ejemplo por los de tu consola de Firebase.",
+          "warn"
+        );
+        return;
+      }
+
+      try {
+        app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        storage = getStorage(app);
+      } catch (err) {
+        console.error("Error inicializando Firebase:", err);
+        showScreen("login");
+        showAlert("Error al inicializar Firebase. Revisa las credenciales de FIREBASE_CONFIG.", "error");
+        return;
+      }
+
+      showScreen("loading");
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          cleanupListeners();
+          closeChatScreen();
+          state.authUser = null;
+          state.userProfile = null;
+          showScreen("login");
+          return;
+        }
+
+        state.authUser = user;
+        el.loadingStatusText.textContent = "Verificando tu perfil...";
+        showScreen("loading");
+
+        try {
+          const userDocRef = doc(db, "users", user.uid);
+          const snap = await getDoc(userDocRef);
+
+          if (snap.exists() && snap.data()?.username) {
+            state.userProfile = snap.data();
+            state.peerCache.set(user.uid, state.userProfile);
+            hydrateUserUI(state.userProfile);
+            startMainAppListeners(user.uid);
+            showScreen("app");
+            switchTab(state.activeTab || "home");
+          } else {
+            // Primer inicio de sesión: mostrar configuración obligatoria de perfil
+            state.userProfile = null;
+            el.setupDisplayName.value = user.displayName || "";
+            if (user.photoURL) {
+              el.setupAvatarPreview.src = user.photoURL;
+            }
+            const suggested = normalizeUsername((user.displayName || "").split(" ")[0]);
+            if (suggested.length >= 3) {
+              el.setupUsername.value = suggested;
+              checkUsernameAvailability(suggested);
+            }
+            showScreen("setup");
+          }
+        } catch (err) {
+          console.error("Error leyendo perfil de usuario:", err);
+          showScreen("login");
+          showAlert(
+            "No se pudo verificar tu perfil en Firestore. Comprueba que la base de datos y las reglas estén activas.",
+            "error"
+          );
+        }
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
